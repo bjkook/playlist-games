@@ -1,0 +1,3224 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLAYLIST</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Chakra Petch & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Local QR Code Generator (Works 100% offline & instant PNG export) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        gamer: ['Chakra Petch', 'Prompt', 'sans-serif']
+                    },
+                    colors: {
+                        /* PANTONE 14-4812 Aqua Splash & Harmonious Botanical/Ocean Palette */
+                        aqua27: {
+                            light: '#BCE7E9',
+                            DEFAULT: '#85CED1',
+                            mid: '#56B4B8',
+                            deep: '#196F78',
+                            ink: '#071E24'
+                        },
+                        ocean27: {
+                            950: '#08171C',
+                            900: '#0C2128',
+                            850: '#102A33',
+                            800: '#153540',
+                            700: '#1E4856'
+                        },
+                        coral27: {
+                            light: '#F7A392',
+                            DEFAULT: '#EE6F57',
+                            deep: '#D95338'
+                        },
+                        meadow27: {
+                            DEFAULT: '#72C69B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: #08171C;
+            background-image:
+                radial-gradient(circle at 14% 12%, rgba(133, 206, 209, 0.18) 0%, transparent 42%),
+                radial-gradient(circle at 86% 85%, rgba(114, 198, 155, 0.12) 0%, transparent 44%),
+                radial-gradient(circle at 50% 0%, rgba(25, 111, 120, 0.22) 0%, transparent 50%);
+            overscroll-behavior: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(12, 33, 40, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #85CED1, #56B4B8);
+            border-radius: 9999px;
+        }
+
+        /* Smooth Touch Horizontal Scroll & Hide Scrollbar on Mobile */
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Top Accent Strip */
+        .pantone-bar {
+            background: linear-gradient(90deg, #85CED1 0%, #72C69B 52%, #EE6F57 100%);
+        }
+
+        /* Game Card Surface & Touch Interaction */
+        .game-card {
+            background: linear-gradient(165deg, rgba(21, 53, 64, 0.92) 0%, rgba(12, 33, 40, 0.98) 100%);
+            border-color: rgba(133, 206, 209, 0.18);
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .game-card:hover {
+            border-color: rgba(133, 206, 209, 0.65);
+            box-shadow: 0 12px 30px -10px rgba(133, 206, 209, 0.26), 0 0 18px -6px rgba(114, 198, 155, 0.2);
+        }
+        .game-card:active {
+            transform: scale(0.978);
+        }
+
+        /* 3D Miniature Board Game Box Cover Styling */
+        .mini-box-cover {
+            position: relative;
+            border-radius: 0.65rem;
+            overflow: hidden;
+            box-shadow:
+                -4px 6px 14px rgba(0, 0, 0, 0.55),
+                inset 3px 0 6px rgba(255, 255, 255, 0.32),
+                inset -1px -1px 3px rgba(0, 0, 0, 0.45);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            background: linear-gradient(145deg, #153540, #0C2128);
+        }
+        .game-card:hover .mini-box-cover {
+            transform: translateY(-2px) rotate(-1.5deg) scale(1.04);
+            box-shadow:
+                -6px 10px 18px rgba(0, 0, 0, 0.65),
+                0 0 14px rgba(133, 206, 209, 0.28);
+        }
+        /* Glossy Box Front Sheen */
+        .mini-box-cover::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 42%);
+            z-index: 11;
+            pointer-events: none;
+        }
+        /* Left 3D Box Spine Crease */
+        .mini-box-cover::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 5px;
+            width: 1.5px;
+            background: rgba(255, 255, 255, 0.35);
+            box-shadow: -1px 0 3px rgba(0, 0, 0, 0.5);
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        /* Subtle Glow on Random Picker Button */
+        @keyframes aquaPulse {
+            0%, 100% { box-shadow: 0 0 14px rgba(133, 206, 209, 0.32), 0 4px 16px rgba(0, 0, 0, 0.25); }
+            50% { box-shadow: 0 0 24px rgba(133, 206, 209, 0.6), 0 4px 20px rgba(114, 198, 155, 0.28); }
+        }
+        .aqua-glow {
+            animation: aquaPulse 3s infinite;
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-100 min-h-screen w-full overflow-x-hidden flex flex-col md:flex-row md:h-screen md:overflow-hidden select-none">
+
+    <!-- ===================================================================== -->
+    <!-- LEFT SIDEBAR: GAMER HUB & GOOGLE SHEET SYNC                           -->
+    <!-- ===================================================================== -->
+    <aside class="w-full md:w-64 lg:w-72 bg-ocean27-900/95 backdrop-blur-md flex flex-col shrink-0 border-b md:border-b-0 md:border-r border-aqua27/20 z-20">
+        <!-- Top Accent Strip -->
+        <div class="pantone-bar h-1.5 w-full"></div>
+
+        <!-- Brand Header (Compact Single-Row on Mobile, Full on iPad/Desktop) -->
+        <div class="px-4 py-2.5 md:px-5 md:py-5 flex items-center justify-between md:block border-b border-aqua27/15">
+            <div class="flex items-center gap-2.5 md:gap-3.5 cursor-pointer" onclick="resetFilters()">
+                <div class="w-9 h-9 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-aqua27/15 border border-aqua27/45 flex items-center justify-center shadow-lg relative shrink-0">
+                    <i class="fa-solid fa-dice-d20 text-aqua27 text-lg md:text-2xl"></i>
+                    <span class="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-meadow27 absolute -top-0.5 -right-0.5 md:-top-1 md:-right-1 ring-2 ring-ocean27-900"></span>
+                </div>
+                <div>
+                    <h1 class="font-gamer font-bold text-lg md:text-xl tracking-wider text-white leading-none">
+                        PLAY<span class="text-aqua27">LIST</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Mobile Compact Action Buttons (Random, QR, Leaderboard, Add) -->
+            <div class="flex md:hidden items-center gap-1.5">
+                <button onclick="pickRandomGame()" title="สุ่มเกมน่าเล่น" class="px-2.5 py-2 rounded-xl bg-aqua27 text-aqua27-ink text-xs font-gamer font-bold flex items-center gap-1 active:scale-95">
+                    <i class="fa-solid fa-dice"></i>
+                    <span>สุ่ม</span>
+                </button>
+                <button onclick="openHubQrModal()" title="QR เมนูหลัก" class="w-9 h-9 rounded-xl bg-aqua27/15 text-aqua27 border border-aqua27/40 flex items-center justify-center active:scale-95">
+                    <i class="fa-solid fa-qrcode text-sm"></i>
+                </button>
+                <button onclick="openStatsModal()" title="อันดับเกมยอดฮิต" class="px-2.5 h-9 rounded-xl bg-ocean27-800 text-xs font-gamer font-bold text-aqua27-light border border-aqua27/30 flex items-center gap-1 active:scale-95">
+                    <i class="fa-solid fa-trophy text-coral27"></i>
+                    <span id="mobileTotalViews">0</span>
+                </button>
+                <button onclick="openManageModal()" title="เพิ่มเกมใหม่" class="w-9 h-9 rounded-xl bg-ocean27-800 text-aqua27 border border-aqua27/25 flex items-center justify-center active:scale-95">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Random Game Picker CTA -->
+        <div class="px-4 pt-3.5 pb-1 hidden md:block">
+            <button onclick="pickRandomGame()" class="aqua-glow w-full py-3.5 px-4 rounded-2xl bg-aqua27 hover:bg-aqua27-light text-aqua27-ink font-gamer font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-dice text-lg"></i>
+                <span>สุ่มเกมน่าเล่นให้โต๊ะนี้!</span>
+            </button>
+        </div>
+
+        <!-- Category Filters (Desktop/iPad Sidebar Only; Mobile uses Collapsible Filter Drawer) -->
+        <nav class="hidden md:flex no-scrollbar p-4 flex-col gap-1.5 overflow-y-auto flex-1">
+            <div class="text-[11px] font-gamer font-bold uppercase tracking-widest text-aqua27/60 px-3 mb-1">
+                เลือกโหมดบอร์ดเกม
+            </div>
+
+            <button onclick="setFilter('all')" data-filter="all" class="nav-pill shrink-0 w-auto md:w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition bg-aqua27/20 text-white border border-aqua27/50 shadow-sm">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-layer-group w-4 text-center text-aqua27"></i>
+                    <span>รายการบอร์ดเกมทั้งหมด</span>
+                </span>
+                <span id="count-all" class="hidden md:inline-block font-gamer text-xs px-2 py-0.5 rounded-md bg-aqua27 text-aqua27-ink font-bold">0</span>
+            </button>
+
+            <button onclick="setFilter('popular')" data-filter="popular" class="nav-pill shrink-0 w-auto md:w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition text-slate-300/80 hover:text-white hover:bg-ocean27-800/70 border border-transparent">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-fire-flame-curved w-4 text-center text-coral27"></i>
+                    <span>ฮิตติดอันดับ (Top Pick)</span>
+                </span>
+            </button>
+
+            <button onclick="setFilter('easy')" data-filter="easy" class="nav-pill shrink-0 w-auto md:w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition text-slate-300/80 hover:text-white hover:bg-ocean27-800/70 border border-transparent">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-seedling w-4 text-center text-meadow27"></i>
+                    <span>มือใหม่กางเล่นง่าย</span>
+                </span>
+            </button>
+
+            <button onclick="setFilter('medium')" data-filter="medium" class="nav-pill shrink-0 w-auto md:w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition text-slate-300/80 hover:text-white hover:bg-ocean27-800/70 border border-transparent">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-chess-knight w-4 text-center text-aqua27"></i>
+                    <span>วางแผน / ชิงไหวพริบ</span>
+                </span>
+            </button>
+
+            <button onclick="setFilter('quick')" data-filter="quick" class="nav-pill shrink-0 w-auto md:w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition text-slate-300/80 hover:text-white hover:bg-ocean27-800/70 border border-transparent">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-stopwatch w-4 text-center text-aqua27-light"></i>
+                    <span>จบไวใน 25 นาที</span>
+                </span>
+            </button>
+
+            <button onclick="setFilter('ready')" data-filter="ready" class="nav-pill shrink-0 w-auto md:w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition text-slate-300/80 hover:text-white hover:bg-ocean27-800/70 border border-transparent">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-box-open w-4 text-center text-meadow27"></i>
+                    <span>พร้อมใช้งานทันที</span>
+                </span>
+            </button>
+        </nav>
+
+        <!-- Bottom Analytics & Admin Controls -->
+        <div class="hidden md:block p-4 border-t border-aqua27/15 space-y-2.5 bg-ocean27-950/60">
+            <!-- Total View Counter Leaderboard Box -->
+            <div onclick="openStatsModal()" class="cursor-pointer p-3.5 rounded-2xl bg-gradient-to-br from-ocean27-850 to-ocean27-900 hover:border-aqua27/55 border border-aqua27/25 transition active:scale-98 group">
+                <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+                    <span class="flex items-center gap-1.5 font-medium">
+                        <span class="w-2 h-2 rounded-full bg-coral27 animate-ping"></span>
+                        ยอดกดดูเกมทั้งหมด
+                    </span>
+                    <span class="text-aqua27 font-gamer font-bold group-hover:translate-x-0.5 transition">RANKING &rarr;</span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="sidebarTotalViews" class="text-2xl font-gamer font-bold text-white">0</span>
+                    <span class="text-xs text-aqua27 font-medium">ครั้ง</span>
+                </div>
+            </div>
+
+            <!-- Admin Actions -->
+            <button onclick="openHubQrModal()" class="w-full py-2.5 px-3 rounded-xl bg-aqua27/15 hover:bg-aqua27/25 text-aqua27-light text-xs font-gamer font-bold border border-aqua27/45 flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-qrcode text-aqua27 text-sm"></i>
+                <span>QR Code เข้าหน้าเมนูหลัก</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="openManageModal()" class="py-2 px-3 rounded-xl bg-ocean27-850 hover:bg-ocean27-800 text-slate-200 text-xs font-medium border border-aqua27/20 flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-lock text-[10px] text-aqua27"></i> เพิ่มเกม
+                </button>
+                <button onclick="openImportModal()" class="py-2 px-3 rounded-xl bg-ocean27-850 hover:bg-ocean27-800 text-slate-200 text-xs font-medium border border-aqua27/20 flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-lock text-[10px] text-meadow27"></i> นำเข้า CSV
+                </button>
+            </div>
+
+            <button onclick="openPinSettingsFlow()" class="w-full py-2 px-3 rounded-xl bg-ocean27-900 hover:bg-ocean27-800 text-slate-300 hover:text-white text-[11px] font-medium border border-aqua27/15 flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-key text-[10px] text-coral27-light"></i>
+                <span>ตั้งรหัส PIN &amp; รหัสฉุกเฉิน</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN IPAD GAME BROWSER AREA                                           -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0 md:h-full md:overflow-hidden">
+
+        <!-- Top Bar: Search + Player Count Selector -->
+        <header class="bg-ocean27-900/90 backdrop-blur-md border-b border-aqua27/15 px-3.5 sm:px-6 py-2.5 md:py-3.5 space-y-2.5 md:space-y-3 shrink-0">
+            <div class="flex items-center justify-between gap-2 md:gap-3">
+                <!-- Search Box -->
+                <div class="relative flex-1 min-w-0 max-w-xl">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 md:left-4 top-1/2 -translate-y-1/2 text-aqua27 text-xs md:text-sm"></i>
+                    <input
+                        id="searchInput"
+                        type="text"
+                        oninput="renderGames()"
+                        placeholder="ค้นหาชื่อเกม, รหัส BG หรือทักษะ..."
+                        class="w-full pl-9 md:pl-11 pr-9 md:pr-10 py-2 md:py-2.5 rounded-xl bg-ocean27-950/90 focus:bg-ocean27-950 border border-aqua27/25 focus:border-aqua27 focus:outline-none text-xs md:text-sm text-white placeholder-slate-400/70 transition"
+                    >
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 md:w-7 md:h-7 rounded-full bg-ocean27-800 text-slate-200 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- Mobile Filter Drawer Toggle Button -->
+                <button id="mobileFilterToggleBtn" onclick="toggleMobileFilters()" class="md:hidden shrink-0 px-3 py-2 rounded-xl bg-ocean27-850 text-aqua27-light border border-aqua27/35 text-xs font-gamer font-bold flex items-center gap-1.5 active:scale-95 transition">
+                    <i class="fa-solid fa-sliders text-aqua27"></i>
+                    <span>ตัวกรอง</span>
+                    <span id="mobileFilterBadge" class="hidden px-1.5 py-0.5 rounded-full bg-coral27 text-white text-[10px] leading-none">0</span>
+                </button>
+
+                <!-- Desktop/iPad Right Sort & QR Controls -->
+                <div class="hidden md:flex items-center gap-2">
+                    <div class="flex items-center bg-ocean27-950 p-1 rounded-xl border border-aqua27/20 text-xs font-medium">
+                        <button onclick="setSort('code')" id="sort-code" class="px-3 py-1.5 rounded-lg bg-aqua27 text-aqua27-ink font-bold transition">
+                            รหัสเกม
+                        </button>
+                        <button onclick="setSort('views')" id="sort-views" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1">
+                            <i class="fa-solid fa-fire text-coral27"></i> ยอดฮิต
+                        </button>
+                    </div>
+
+                    <button onclick="openHubQrModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-aqua27/15 hover:bg-aqua27/25 text-aqua27-light border border-aqua27/40 font-gamer font-bold text-xs transition active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-qrcode text-aqua27"></i>
+                        <span>QR เมนูหลัก</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Collapsible Filter Drawer (Hidden by default on Mobile) -->
+            <div id="mobileFilterDrawer" class="hidden md:hidden p-3 rounded-2xl bg-ocean27-950/95 border border-aqua27/25 space-y-3">
+                <!-- Mobile Mode Selector -->
+                <div>
+                    <div class="text-[11px] font-gamer font-bold text-aqua27/80 mb-1.5 flex items-center justify-between">
+                        <span><i class="fa-solid fa-layer-group mr-1 text-aqua27"></i>โหมดบอร์ดเกม</span>
+                        <button onclick="resetFilters()" class="text-[10px] text-coral27-light underline">ล้างตัวกรอง</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setFilter('all')" data-mfilter="all" class="mnav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-aqua27 text-aqua27-ink font-bold transition">ทั้งหมด</button>
+                        <button onclick="setFilter('popular')" data-mfilter="popular" class="mnav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ocean27-850 text-slate-200 border border-aqua27/20 transition">ฮิตติดอันดับ</button>
+                        <button onclick="setFilter('easy')" data-mfilter="easy" class="mnav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ocean27-850 text-slate-200 border border-aqua27/20 transition">มือใหม่</button>
+                        <button onclick="setFilter('medium')" data-mfilter="medium" class="mnav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ocean27-850 text-slate-200 border border-aqua27/20 transition">วางแผน</button>
+                        <button onclick="setFilter('quick')" data-mfilter="quick" class="mnav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ocean27-850 text-slate-200 border border-aqua27/20 transition">จบไว 25 นาที</button>
+                        <button onclick="setFilter('ready')" data-mfilter="ready" class="mnav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ocean27-850 text-slate-200 border border-aqua27/20 transition">พร้อมใช้งาน</button>
+                    </div>
+                </div>
+
+                <!-- Mobile Player Count Selector -->
+                <div>
+                    <div class="text-[11px] font-gamer font-bold text-aqua27/80 mb-1.5">
+                        <i class="fa-solid fa-users mr-1 text-aqua27"></i>จำนวนผู้เล่น
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setPlayerCount(0)" data-pcount="0" class="pcount-btn px-2.5 py-1.5 rounded-lg text-xs font-gamer font-bold bg-aqua27 text-aqua27-ink transition">ทุกจำนวน</button>
+                        <button onclick="setPlayerCount(2)" data-pcount="2" class="pcount-btn px-2.5 py-1.5 rounded-lg text-xs font-gamer font-semibold bg-ocean27-850 text-slate-200 border border-aqua27/20 transition">2 คน</button>
+                        <button onclick="setPlayerCount(3)" data-pcount="3" class="pcount-btn px-2.5 py-1.5 rounded-lg text-xs font-gamer font-semibold bg-ocean27-850 text-slate-200 border border-aqua27/20 transition">3-4 คน</button>
+                        <button onclick="setPlayerCount(5)" data-pcount="5" class="pcount-btn px-2.5 py-1.5 rounded-lg text-xs font-gamer font-semibold bg-ocean27-850 text-slate-200 border border-aqua27/20 transition">5-6 คน</button>
+                        <button onclick="setPlayerCount(7)" data-pcount="7" class="pcount-btn px-2.5 py-1.5 rounded-lg text-xs font-gamer font-semibold bg-ocean27-850 text-slate-200 border border-aqua27/20 transition">7+ คน</button>
+                    </div>
+                </div>
+
+                <!-- Mobile Sort Selector -->
+                <div class="flex items-center justify-between pt-2 border-t border-aqua27/15">
+                    <span class="text-[11px] font-gamer font-bold text-aqua27/80">เรียงลำดับ:</span>
+                    <div class="flex items-center bg-ocean27-900 p-0.5 rounded-lg border border-aqua27/20 text-xs font-medium">
+                        <button onclick="setSort('code')" id="msort-code" class="px-2.5 py-1 rounded-md bg-aqua27 text-aqua27-ink font-bold transition">รหัสเกม</button>
+                        <button onclick="setSort('views')" id="msort-views" class="px-2.5 py-1 rounded-md text-slate-300 transition flex items-center gap-1">
+                            <i class="fa-solid fa-fire text-coral27"></i> ยอดฮิต
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desktop/iPad Player Count Matchmaker -->
+            <div class="hidden md:flex no-scrollbar items-center gap-2 overflow-x-auto pb-0.5">
+                <span class="text-xs font-gamer font-semibold text-aqua27-light/80 shrink-0 flex items-center gap-1.5 mr-1">
+                    <i class="fa-solid fa-users text-aqua27"></i> โต๊ะเรามากี่คน:
+                </span>
+                <button onclick="setPlayerCount(0)" data-pcount="0" class="pcount-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-gamer font-bold bg-aqua27 text-aqua27-ink shadow-sm transition">
+                    ทุกจำนวน
+                </button>
+                <button onclick="setPlayerCount(2)" data-pcount="2" class="pcount-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-gamer font-semibold bg-ocean27-850 text-slate-200 border border-aqua27/20 hover:border-aqua27/60 transition">
+                    2 คน (ดวลคู่)
+                </button>
+                <button onclick="setPlayerCount(3)" data-pcount="3" class="pcount-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-gamer font-semibold bg-ocean27-850 text-slate-200 border border-aqua27/20 hover:border-aqua27/60 transition">
+                    3-4 คน
+                </button>
+                <button onclick="setPlayerCount(5)" data-pcount="5" class="pcount-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-gamer font-semibold bg-ocean27-850 text-slate-200 border border-aqua27/20 hover:border-aqua27/60 transition">
+                    5-6 คน (แก๊งเพื่อน)
+                </button>
+                <button onclick="setPlayerCount(7)" data-pcount="7" class="pcount-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-gamer font-semibold bg-ocean27-850 text-slate-200 border border-aqua27/20 hover:border-aqua27/60 transition">
+                    7+ คน (ปาร์ตี้ใหญ่)
+                </button>
+            </div>
+        </header>
+
+        <!-- Sub-bar Status -->
+        <div class="px-3.5 sm:px-6 pt-2.5 md:pt-3.5 pb-1.5 md:pb-2 flex items-center justify-between text-xs text-slate-300/80 shrink-0">
+            <div class="flex items-center gap-2">
+                <span id="activeCategoryLabel" class="font-gamer font-bold text-white text-sm md:text-base tracking-wide">รายการบอร์ดเกมทั้งหมด</span>
+                <span class="px-2 py-0.5 rounded-full bg-aqua27/15 border border-aqua27/35 text-aqua27-light font-gamer font-bold text-[11px] md:text-xs" id="gameCountBadge">0 เกม</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-1.5 text-slate-300/80">
+                <i class="fa-solid fa-hand-pointer text-aqua27"></i>
+                <span>แตะที่ปกเกมเพื่อเปิด <strong class="text-aqua27-light">คู่มือกติกา Infographic</strong> &amp; <strong class="text-coral27-light">คลิปสอนเล่นของเรา</strong></span>
+            </div>
+        </div>
+
+        <!-- Scrollable Game Cards Grid -->
+        <main class="flex-1 md:overflow-y-auto px-3.5 sm:px-6 pb-8 md:pb-10 pt-1.5 md:pt-2">
+            <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-2.5 md:gap-4">
+                <!-- Game cards with 3D Mini Box Covers injected here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden my-12 max-w-md mx-auto text-center bg-ocean27-900/90 p-8 rounded-3xl border border-aqua27/25">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-ocean27-800 text-aqua27 flex items-center justify-center text-3xl mb-3">
+                    <i class="fa-solid fa-dice-d20"></i>
+                </div>
+                <h3 class="text-base font-gamer font-bold text-white">ไม่พบบอร์ดเกมในเงื่อนไขที่เลือก</h3>
+                <p class="text-xs text-slate-300/80 mt-1">ลองเปลี่ยนจำนวนผู้เล่น หรือกดแสดงรายการบอร์ดเกมทั้งหมด</p>
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-aqua27 text-aqua27-ink text-xs font-gamer font-bold active:scale-95 cursor-pointer">
+                        แสดงเกมทั้งหมด
+                    </button>
+                    <button onclick="restoreDefaultGames()" class="px-4 py-2.5 rounded-xl bg-ocean27-800 text-aqua27-light border border-aqua27/30 text-xs font-gamer font-bold active:scale-95 cursor-pointer">
+                        กู้คืนเกมเริ่มต้นทั้งหมด
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: GAME DETAIL HUD (MINI BOX COVER, INFOGRAPHIC & OUR OWN CLIP) -->
+    <!-- ===================================================================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-6 bg-black/80 backdrop-blur-sm">
+        <div class="bg-ocean27-900 w-full max-w-3xl max-h-[90dvh] rounded-2xl sm:rounded-3xl shadow-2xl border border-aqua27/40 overflow-hidden flex flex-col text-slate-100">
+            <div class="pantone-bar h-1.5 w-full shrink-0"></div>
+
+            <!-- Header -->
+            <div class="px-4 py-3 sm:px-6 sm:py-4 bg-ocean27-950 border-b border-aqua27/15 flex items-start justify-between gap-2.5 sm:gap-3">
+                <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                    <div id="detailCoverBox" class="mini-box-cover w-12 h-16 sm:w-14 sm:h-20 shrink-0 border border-aqua27/40"></div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <span id="detailCode" class="px-2 py-0.5 rounded-md bg-aqua27 text-aqua27-ink font-gamer font-bold text-[11px] sm:text-xs">BG-001</span>
+                            <button id="detailStatusBtn" onclick="toggleCurrentGameStatus()" class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg text-[11px] sm:text-xs font-gamer font-bold transition cursor-pointer"></button>
+                            <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-ocean27-850 border border-aqua27/25 text-aqua27-light text-xs font-gamer font-bold">
+                                <i class="fa-solid fa-eye text-aqua27 mr-1"></i>กดดูแล้ว <span id="detailViewsCount" class="mx-1">0</span> ครั้ง
+                            </span>
+                        </div>
+                        <h3 id="detailTitle" class="text-base sm:text-2xl font-gamer font-bold text-white mt-1 sm:mt-1.5 truncate">Prime Climb</h3>
+                        <p id="detailHook" class="hidden sm:block text-xs sm:text-sm text-aqua27-light/90 mt-0.5 line-clamp-2"></p>
+                    </div>
+                </div>
+                <button onclick="closeDetailModal()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-ocean27-800 hover:bg-ocean27-700 text-slate-200 flex items-center justify-center shrink-0 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-base sm:text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-3.5 sm:p-6 overflow-y-auto flex-1 space-y-3.5 sm:space-y-5">
+                <!-- Game Quick Info -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+                    <div class="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-ocean27-950/90 border border-aqua27/20">
+                        <div class="text-[10px] sm:text-[11px] text-slate-400">จำนวนผู้เล่น</div>
+                        <div id="detailPlayers" class="text-xs sm:text-base font-gamer font-bold text-white mt-0.5">-</div>
+                    </div>
+                    <div class="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-ocean27-950/90 border border-aqua27/20">
+                        <div class="text-[10px] sm:text-[11px] text-slate-400">เวลาเล่น</div>
+                        <div id="detailTime" class="text-xs sm:text-base font-gamer font-bold text-white mt-0.5">-</div>
+                    </div>
+                    <div class="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-ocean27-950/90 border border-aqua27/20">
+                        <div class="text-[10px] sm:text-[11px] text-slate-400">ระดับความยาก</div>
+                        <div id="detailDifficulty" class="text-xs sm:text-base font-gamer font-bold text-aqua27-light mt-0.5 truncate">-</div>
+                    </div>
+                </div>
+
+                <!-- BIG IPAD CTA CARDS: MANUAL & OUR OWN VIDEO TUTORIAL -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+
+                    <!-- 1. Infographic Rulebook -->
+                    <div class="rounded-2xl border border-aqua27/45 bg-gradient-to-b from-ocean27-800/70 to-ocean27-850 p-3.5 sm:p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2 sm:mb-3">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-aqua27/20 text-aqua27-light border border-aqua27/40 text-[11px] sm:text-xs font-gamer font-bold">
+                                    <i class="fa-solid fa-map"></i> คู่มือกติกา (Infographic)
+                                </span>
+                                <span class="text-[10px] sm:text-[11px] font-gamer text-aqua27 uppercase">Rulebook</span>
+                            </div>
+                            <h4 class="font-gamer font-bold text-white text-sm sm:text-lg">คู่มือวิธีเซ็ตอัพ &amp; กติกาหลัก</h4>
+                            <p class="hidden sm:block text-xs text-slate-300/80 mt-1 leading-relaxed">
+                                เปิดหน้าคู่มือกติกาบน Google Sites หรือสร้าง QR Code ให้ผู้เล่นสแกนดูที่โต๊ะได้ทันที
+                            </p>
+                        </div>
+
+                        <div class="mt-3 sm:mt-5 grid grid-cols-2 gap-2 sm:gap-2.5">
+                            <a id="detailManualBtn" href="#" onclick="trackOutboundClick('manual')" class="py-3 sm:py-3.5 px-3 sm:px-4 rounded-xl bg-aqua27 hover:bg-aqua27-light text-aqua27-ink font-gamer font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg shadow-aqua27/15 transition active:scale-95">
+                                <i class="fa-solid fa-book-open text-xs"></i>
+                                <span>เปิดคู่มือ</span>
+                            </a>
+                            <button type="button" onclick="toggleQrPreview()" class="py-3 sm:py-3.5 px-3 sm:px-4 rounded-xl bg-ocean27-900 hover:bg-ocean27-800 text-aqua27-light border border-aqua27/35 font-gamer font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition active:scale-95 cursor-pointer">
+                                <i class="fa-solid fa-qrcode"></i>
+                                <span>QR คู่มือ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Video Tutorial -->
+                    <div class="rounded-2xl border border-coral27/45 bg-gradient-to-b from-coral27/15 to-ocean27-850 p-3.5 sm:p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2 sm:mb-3">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-coral27/20 text-coral27-light border border-coral27/35 text-[11px] sm:text-xs font-gamer font-bold">
+                                    <i class="fa-solid fa-clapperboard"></i> คลิปสอนการเล่น
+                                </span>
+                                <span id="videoSourceBadge" class="text-[10px] sm:text-[11px] font-gamer text-coral27-light uppercase">YouTube</span>
+                            </div>
+                            <h4 class="font-gamer font-bold text-white text-sm sm:text-lg">วิดีโอสอนเล่นเข้าใจไว</h4>
+                            <p id="videoHelperDesc" class="hidden sm:block text-xs text-slate-300/80 mt-1 leading-relaxed">
+                                แตะเพื่อเปิดดูคลิปสอนเล่นได้ทันทีบนมือถือ หรือเลือกเล่นในหน้านี้
+                            </p>
+                        </div>
+
+                        <div class="mt-3 sm:mt-5 flex gap-2">
+                            <a id="detailVideoDirectBtn" href="#" onclick="trackOutboundClick('video')" class="flex-1 py-3 sm:py-3.5 px-3 sm:px-4 rounded-xl bg-coral27 hover:bg-coral27-deep text-white font-gamer font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg shadow-coral27/20 transition active:scale-95">
+                                <i class="fa-solid fa-play text-xs"></i>
+                                <span id="detailVideoDirectText">ดูคลิปสอนเล่น</span>
+                            </a>
+                            <button type="button" id="toggleInlineVideoBtn" onclick="toggleInlineVideo()" class="py-3 sm:py-3.5 px-3 sm:px-3.5 rounded-xl bg-ocean27-900 hover:bg-ocean27-800 text-coral27-light border border-coral27/35 font-gamer font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0 cursor-pointer" title="เล่นคลิปในหน้านี้">
+                                <i class="fa-solid fa-tv text-xs"></i>
+                                <span id="toggleInlineVideoText">เล่นในหน้านี้</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inline Video Player Box -->
+                <div id="inlineVideoBox" class="hidden rounded-2xl bg-black border border-coral27/45 overflow-hidden">
+                    <div class="px-4 py-2.5 bg-ocean27-950 border-b border-coral27/25 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-gamer font-bold text-coral27-light flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-play"></i> กำลังเล่นคลิปสอนการเล่น
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <a id="inlineFallbackLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] text-aqua27-light hover:underline px-2 py-1 rounded-lg bg-ocean27-850 border border-aqua27/25">
+                                <i class="fa-solid fa-up-right-from-square mr-1 text-[10px]"></i>หากจอดำ กดเปิดแท็บใหม่
+                            </a>
+                            <button onclick="hideInlineVideo()" class="text-xs text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-ocean27-800 cursor-pointer">
+                                ปิดคลิป
+                            </button>
+                        </div>
+                    </div>
+                    <div class="aspect-video w-full bg-black">
+                        <iframe id="inlineVideoIframe" class="w-full h-full" src="" title="Video Tutorial" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        <video id="inlineHtml5Video" class="hidden w-full h-full" controls playsinline></video>
+                    </div>
+                </div>
+
+                <!-- Expandable Manual QR Code Drawer -->
+                <div id="qrPreviewBox" class="hidden rounded-2xl bg-ocean27-950 border border-aqua27/45 p-5 flex flex-col sm:flex-row items-center justify-center gap-6">
+                    <img id="detailQrImg" src="" alt="Manual QR Code" class="w-36 h-36 rounded-xl bg-white p-2 shrink-0">
+                    <div class="text-center sm:text-left">
+                        <span class="text-xs font-gamer font-bold uppercase tracking-wider text-aqua27">QR Code คู่มือ</span>
+                        <h5 class="text-base font-gamer font-bold text-white mt-0.5">สแกนเปิดคู่มือกติกาบนมือถือ</h5>
+                        <p class="text-xs text-slate-300/80 mt-1 max-w-sm">
+                            หยิบมือถือสแกนเพื่อเปิดอ่านกติกาและวิธีเล่นได้ที่โต๊ะทันที
+                        </p>
+                        <p id="detailUrlText" class="text-[11px] text-aqua27/70 mt-2 truncate max-w-xs"></p>
+                    </div>
+                </div>
+
+                <!-- Skills / Mechanics Tags -->
+                <div class="pt-3 border-t border-aqua27/15">
+                    <div class="text-xs font-gamer font-bold text-aqua27-light/75 uppercase tracking-wider mb-2.5">
+                        ทักษะที่ได้ &amp; จุดเด่นของเกม
+                    </div>
+                    <div id="detailSkills" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-4 py-3 sm:px-6 sm:py-3.5 bg-ocean27-950 border-t border-aqua27/15 flex items-center justify-between gap-2">
+                <button onclick="editCurrentGame()" class="px-3 py-2 rounded-xl text-[11px] sm:text-xs font-medium text-slate-300 hover:text-white hover:bg-ocean27-800 transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-lock text-[10px] text-aqua27"></i> แก้ไขข้อมูลเกม
+                </button>
+                <button onclick="closeDetailModal()" class="px-5 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-aqua27 hover:bg-aqua27-light text-aqua27-ink text-xs sm:text-sm font-gamer font-bold transition active:scale-95 cursor-pointer">
+                    เลือกเกมอื่นต่อ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: LEADERBOARD & VIEW ANALYTICS                                 -->
+    <!-- ===================================================================== -->
+    <div id="statsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm">
+        <div class="bg-ocean27-900 w-full max-w-2xl max-h-[90dvh] rounded-3xl shadow-2xl border border-aqua27/40 overflow-hidden flex flex-col text-white">
+            <div class="pantone-bar h-1.5 w-full"></div>
+            <div class="px-6 py-4 bg-ocean27-950 border-b border-aqua27/15 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-aqua27/20 border border-aqua27/40 text-aqua27 flex items-center justify-center">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-gamer font-bold text-white">GAME LEADERBOARD — อันดับเกมยอดฮิต</h3>
+                        <p class="text-xs text-slate-300/75">นับยอดทุกครั้งที่มีผู้เล่นแตะเลือกดูเกมจากหน้าเมนูหลัก</p>
+                    </div>
+                </div>
+                <button onclick="closeStatsModal()" class="w-9 h-9 rounded-xl bg-ocean27-800 text-slate-200 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto flex-1 space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-4 rounded-2xl bg-ocean27-950 border border-aqua27/30">
+                        <div class="text-xs text-slate-300/75">ยอดกดดูเกมรวมทั้งหมด</div>
+                        <div id="statsTotalViews" class="text-3xl font-gamer font-bold text-aqua27 mt-1">0</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-ocean27-950 border border-coral27/35">
+                        <div class="text-xs text-slate-300/75">แชมป์เกมยอดฮิตอันดับ 1</div>
+                        <div id="statsTopGame" class="text-base font-gamer font-bold text-coral27-light mt-1.5 truncate">-</div>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5" id="statsRankingList">
+                    <!-- Dynamic leaderboard rows with mini box covers -->
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-ocean27-950 border-t border-aqua27/15 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <button onclick="resetAllViews()" class="text-xs font-semibold text-coral27-light hover:underline flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-lock text-[11px]"></i>
+                        <span>รีเซ็ตสถิติยอดดูเป็น 0</span>
+                    </button>
+                    <span class="text-slate-600">|</span>
+                    <button onclick="openPinSettingsFlow()" class="text-xs font-medium text-aqua27-light/85 hover:text-aqua27 hover:underline flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-key text-[11px]"></i>
+                        <span>ตั้งรหัส PIN / รหัสฉุกเฉิน</span>
+                    </button>
+                </div>
+                <button onclick="closeStatsModal()" class="px-5 py-2 rounded-xl bg-aqua27 text-aqua27-ink text-xs font-gamer font-bold cursor-pointer">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: ADD / EDIT GAME & CUSTOM VIDEO / BOX COVER URL               -->
+    <!-- ===================================================================== -->
+    <div id="manageModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm">
+        <div class="bg-ocean27-900 w-full max-w-xl max-h-[90dvh] rounded-3xl shadow-2xl border border-aqua27/35 overflow-hidden flex flex-col text-slate-100">
+            <div class="pantone-bar h-1.5 w-full"></div>
+            <div class="px-6 py-4 bg-ocean27-950 border-b border-aqua27/15 flex items-center justify-between">
+                <h3 class="text-base font-gamer font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-dice-d20 text-aqua27"></i>
+                    <span>จัดการข้อมูลเกม, คู่มือ &amp; คลิปของเราเอง</span>
+                </h3>
+                <button onclick="closeManageModal()" class="w-8 h-8 rounded-lg bg-ocean27-800 text-slate-300 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="gameForm" onsubmit="saveGameForm(event)" class="p-6 overflow-y-auto space-y-4 flex-1 text-sm">
+                <input type="hidden" id="editIndex" value="-1">
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">รหัสเกม *</label>
+                        <input id="formCode" type="text" required placeholder="BG-001" class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-950 border border-aqua27/25 focus:border-aqua27 focus:outline-none text-white">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">ชื่อบอร์ดเกม *</label>
+                        <input id="formName" type="text" required placeholder="Prime Climb (ไพรม์ ไคลม์)" class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-950 border border-aqua27/25 focus:border-aqua27 focus:outline-none text-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-aqua27 mb-1">
+                        <i class="fa-solid fa-image mr-1"></i>ลิงก์รูปหน้ากล่องเกมเพิ่มเติม (เว้นว่างไว้เพื่อให้ระบบดึงภาพหน้ากล่องจริงอัตโนมัติ)
+                    </label>
+                    <input id="formCoverUrl" type="url" placeholder="วางลิงก์รูปภาพ หรือลิงก์รูปปกจาก Google Drive..." class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-950 border border-aqua27/30 focus:border-aqua27 focus:outline-none text-white text-xs">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">คำโปรยชวนเล่น (Gamer Hook)</label>
+                    <input id="formHook" type="text" placeholder="เช่น ศึกคำนวณทะลุกระดาน ใช้บวกลบคูณหารเตะเบี้ยเพื่อน!" class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-950 border border-aqua27/25 focus:border-aqua27 focus:outline-none text-white">
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">จำนวนผู้เล่น</label>
+                        <input id="formPlayers" type="text" placeholder="2-4 คน" class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-950 border border-aqua27/25 focus:border-aqua27 focus:outline-none text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">เวลาเล่น</label>
+                        <input id="formTime" type="text" placeholder="20-45 นาที" class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-950 border border-aqua27/25 focus:border-aqua27 focus:outline-none text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">สถานะ</label>
+                        <select id="formStatus" class="w-full px-3 py-2.5 rounded-xl bg-ocean27-950 border border-aqua27/25 focus:border-aqua27 focus:outline-none text-white">
+                            <option value="พร้อมใช้งาน">พร้อมใช้งาน</option>
+                            <option value="กำลังมีผู้เล่น">กำลังมีผู้เล่น</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">ระดับความยาก</label>
+                        <input id="formDifficulty" type="text" placeholder="ง่าย (อายุ 10+ ปี)" class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-950 border border-aqua27/25 focus:border-aqua27 focus:outline-none text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">ทักษะที่ได้ (คั่นด้วย ,)</label>
+                        <input id="formSkills" type="text" placeholder="คณิตศาสตร์, การคิดเชิงกลยุทธ์" class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-950 border border-aqua27/25 focus:border-aqua27 focus:outline-none text-white">
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-ocean27-950 border border-aqua27/20 space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-aqua27 mb-1">
+                            <i class="fa-solid fa-book-open mr-1"></i>ลิงก์กติกา (Infographic / Google Sites) *
+                        </label>
+                        <input id="formManualUrl" type="url" required placeholder="https://sites.google.com/ssru.ac.th/..." class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-900 border border-aqua27/25 focus:border-aqua27 focus:outline-none text-white text-xs">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-coral27-light mb-1">
+                            <i class="fa-solid fa-clapperboard mr-1"></i>ลิงก์คลิปสอนการเล่นของเราเอง (YouTube / Google Drive / Canva / Google Sites)
+                        </label>
+                        <input id="formVideoUrl" type="url" placeholder="วางลิงก์คลิปของคุณเอง..." class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-900 border border-coral27/30 focus:border-coral27 focus:outline-none text-white text-xs">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-between">
+                    <button type="button" id="deleteGameBtn" onclick="deleteCurrentGame()" class="hidden px-4 py-2.5 rounded-xl bg-coral27/15 text-coral27-light border border-coral27/35 font-semibold text-xs cursor-pointer">
+                        <i class="fa-solid fa-trash-can mr-1"></i>ลบเกมนี้
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeManageModal()" class="px-4 py-2.5 rounded-xl bg-ocean27-800 text-slate-200 font-medium cursor-pointer">
+                            ยกเลิก
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-aqua27 text-aqua27-ink font-gamer font-bold cursor-pointer">
+                            บันทึกข้อมูล
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 6: CSV IMPORT                                                   -->
+    <!-- ===================================================================== -->
+    <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm">
+        <div class="bg-ocean27-900 w-full max-w-lg rounded-3xl shadow-2xl border border-aqua27/35 overflow-hidden text-white">
+            <div class="pantone-bar h-1.5 w-full"></div>
+            <div class="px-6 py-4 bg-ocean27-950 border-b border-aqua27/15 flex items-center justify-between">
+                <h3 class="text-base font-gamer font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-file-csv text-meadow27"></i>
+                    <span>นำเข้าไฟล์ CSV จากฐานข้อมูลบอร์ดเกม_SmartQRCode</span>
+                </h3>
+                <button onclick="closeImportModal()" class="w-8 h-8 rounded-lg bg-ocean27-800 text-slate-300 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 text-sm">
+                <p class="text-slate-300 text-xs leading-relaxed">
+                    รองรับคอลัมน์ลิงก์กติกา (Col G) และคอลัมน์ <strong>ลิงก์คลิปสอนเล่นของเรา (Col J)</strong> อัตโนมัติ เพียงกด <strong>File &rarr; Download &rarr; Comma Separated Values (.csv)</strong> จากชีต <strong>รายการบอร์ดเกม</strong> แล้วนำเข้าที่นี่ได้เลยครับ
+                </p>
+                <input type="file" id="csvFileInput" accept=".csv" class="block w-full text-xs text-slate-200 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-aqua27 file:text-aqua27-ink border border-dashed border-aqua27/35 rounded-2xl p-3">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeImportModal()" class="px-4 py-2 rounded-xl bg-ocean27-800 text-slate-200 text-xs font-medium cursor-pointer">ยกเลิก</button>
+                    <button onclick="handleCsvImport()" class="px-5 py-2 rounded-xl bg-aqua27 text-aqua27-ink text-xs font-gamer font-bold cursor-pointer">นำเข้าข้อมูลเกม</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 7: HUB MAIN MENU QR CODE & PRINTABLE STANDEE                    -->
+    <!-- ===================================================================== -->
+    <div id="hubQrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm">
+        <div class="bg-ocean27-900 w-full max-w-lg max-h-[90dvh] rounded-3xl shadow-2xl border border-aqua27/45 overflow-hidden flex flex-col text-white">
+            <div class="pantone-bar h-1.5 w-full"></div>
+            <div class="px-6 py-4 bg-ocean27-950 border-b border-aqua27/15 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-aqua27/20 border border-aqua27/40 text-aqua27 flex items-center justify-center">
+                        <i class="fa-solid fa-qrcode text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-gamer font-bold text-white">QR Code เข้าหน้าเมนูหลัก PLAYLIST</h3>
+                        <p class="text-xs text-slate-300/75">สำหรับตั้งโต๊ะหรือติดหน้าชั้นวางบอร์ดเกม</p>
+                    </div>
+                </div>
+                <button onclick="closeHubQrModal()" class="w-9 h-9 rounded-xl bg-ocean27-800 text-slate-200 hover:text-white flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4">
+                <!-- QR Standee Preview Card -->
+                <div class="p-5 rounded-2xl bg-gradient-to-b from-ocean27-850 to-ocean27-950 border border-aqua27/35 flex flex-col items-center text-center">
+                    <span class="text-[10px] font-gamer font-bold tracking-widest uppercase text-aqua27">BOARD GAME</span>
+                    <h4 class="text-2xl font-gamer font-bold text-white mt-0.5">PLAY<span class="text-aqua27">LIST</span></h4>
+                    <p class="text-xs text-aqua27-light/85 mt-0.5 mb-4">สแกนเพื่อเลือกบอร์ดเกม ดูคู่มือกติกา &amp; คลิปสอนเล่น</p>
+
+                    <div class="p-3.5 rounded-2xl bg-white shadow-xl">
+                        <img id="hubQrImage" src="" alt="PLAYLIST Hub QR Code" class="w-48 h-48 sm:w-52 sm:h-52 block rounded-lg">
+                    </div>
+
+                    <p id="hubQrDisplayUrl" class="text-[11px] text-aqua27/80 mt-3 break-all max-w-xs"></p>
+                </div>
+
+                <!-- Target URL Input -->
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label class="block text-xs font-semibold text-aqua27-light">
+                            <i class="fa-solid fa-link mr-1 text-aqua27"></i>ลิงก์เว็บไซต์หน้าเมนูหลัก
+                        </label>
+                        <button type="button" id="hubQrUnlockBtn" onclick="toggleHubQrUrlLock()" class="text-[11px] font-gamer font-bold text-coral27-light hover:text-white flex items-center gap-1 px-2 py-0.5 rounded-lg bg-ocean27-850 border border-coral27/30 transition cursor-pointer">
+                            <i class="fa-solid fa-lock text-[10px]"></i>
+                            <span>ปลดล็อกแก้ไข (ผู้ดูแล)</span>
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input
+                            id="hubQrUrlInput"
+                            type="text"
+                            readonly
+                            oninput="updateHubQrPreview()"
+                            placeholder="เช่น https://playlist-boardgame.netlify.app"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-ocean27-950 border border-aqua27/30 focus:border-aqua27 focus:outline-none text-xs text-white cursor-default opacity-85 transition"
+                        >
+                        <button type="button" onclick="copyHubUrl()" class="px-3.5 py-2.5 rounded-xl bg-ocean27-800 hover:bg-ocean27-700 text-aqua27-light border border-aqua27/25 text-xs font-gamer font-bold shrink-0 cursor-pointer">
+                            <i class="fa-regular fa-copy mr-1"></i>คัดลอก
+                        </button>
+                    </div>
+                    <p id="hubQrUrlNotice" class="hidden text-[11px] text-amber-300/90 mt-1.5 leading-relaxed">
+                        *โหมดผู้ดูแล: วางลิงก์เว็บจริงของคุณในช่องด้านบน แล้วกด "ล็อกและบันทึกลิงก์" เพื่อป้องกันการแก้ไข
+                    </p>
+                </div>
+
+                <!-- Download Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" onclick="downloadHubQrStandee()" class="py-3 px-4 rounded-xl bg-aqua27 hover:bg-aqua27-light text-aqua27-ink font-gamer font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span>ดาวน์โหลดป้าย QR (.PNG)</span>
+                    </button>
+                    <a id="hubQrRawDownloadBtn" href="#" download="PLAYLIST_QR_Only.png" class="py-3 px-4 rounded-xl bg-ocean27-850 hover:bg-ocean27-800 text-slate-200 border border-aqua27/25 font-gamer font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-qrcode text-aqua27"></i>
+                        <span>บันทึกเฉพาะรูป QR</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 8: IPAD TOUCH ADMIN PIN KEYPAD & EMERGENCY RECOVERY             -->
+    <!-- ===================================================================== -->
+    <div id="pinModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="bg-ocean27-900 w-full max-w-sm rounded-3xl shadow-2xl border border-aqua27/45 overflow-hidden text-white">
+            <div class="pantone-bar h-1.5 w-full"></div>
+            <div class="px-5 py-4 bg-ocean27-950 border-b border-aqua27/15 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-aqua27/20 border border-aqua27/40 text-aqua27 flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 id="pinModalTitle" class="text-sm font-gamer font-bold text-white">ใส่รหัส PIN ผู้ดูแล</h3>
+                        <p id="pinModalSubtitle" class="text-[11px] text-slate-300/80">กรอกรหัส 4 หลักเพื่อดำเนินการต่อ</p>
+                    </div>
+                </div>
+                <button onclick="closePinModal()" class="w-8 h-8 rounded-lg bg-ocean27-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- VIEW 1: 4-DIGIT TOUCH KEYPAD -->
+            <div id="pinKeypadSection" class="p-6 space-y-5">
+                <!-- 4-Digit Dots Display -->
+                <div class="flex flex-col items-center">
+                    <div id="pinDotsContainer" class="flex items-center justify-center gap-4 py-2">
+                        <span class="pin-dot w-4 h-4 rounded-full border-2 border-aqua27/50 bg-ocean27-950 transition-all duration-150"></span>
+                        <span class="pin-dot w-4 h-4 rounded-full border-2 border-aqua27/50 bg-ocean27-950 transition-all duration-150"></span>
+                        <span class="pin-dot w-4 h-4 rounded-full border-2 border-aqua27/50 bg-ocean27-950 transition-all duration-150"></span>
+                        <span class="pin-dot w-4 h-4 rounded-full border-2 border-aqua27/50 bg-ocean27-950 transition-all duration-150"></span>
+                    </div>
+                    <p id="pinErrorMsg" class="text-xs font-medium text-coral27-light h-4 mt-1 text-center"></p>
+                </div>
+
+                <!-- Touch Numeric Keypad -->
+                <div class="grid grid-cols-3 gap-2.5 font-gamer">
+                    <button type="button" onclick="pressPinDigit('1')" class="py-3.5 rounded-2xl bg-ocean27-850 hover:bg-ocean27-800 active:bg-aqua27 active:text-aqua27-ink border border-aqua27/20 text-xl font-bold transition cursor-pointer">1</button>
+                    <button type="button" onclick="pressPinDigit('2')" class="py-3.5 rounded-2xl bg-ocean27-850 hover:bg-ocean27-800 active:bg-aqua27 active:text-aqua27-ink border border-aqua27/20 text-xl font-bold transition cursor-pointer">2</button>
+                    <button type="button" onclick="pressPinDigit('3')" class="py-3.5 rounded-2xl bg-ocean27-850 hover:bg-ocean27-800 active:bg-aqua27 active:text-aqua27-ink border border-aqua27/20 text-xl font-bold transition cursor-pointer">3</button>
+                    <button type="button" onclick="pressPinDigit('4')" class="py-3.5 rounded-2xl bg-ocean27-850 hover:bg-ocean27-800 active:bg-aqua27 active:text-aqua27-ink border border-aqua27/20 text-xl font-bold transition cursor-pointer">4</button>
+                    <button type="button" onclick="pressPinDigit('5')" class="py-3.5 rounded-2xl bg-ocean27-850 hover:bg-ocean27-800 active:bg-aqua27 active:text-aqua27-ink border border-aqua27/20 text-xl font-bold transition cursor-pointer">5</button>
+                    <button type="button" onclick="pressPinDigit('6')" class="py-3.5 rounded-2xl bg-ocean27-850 hover:bg-ocean27-800 active:bg-aqua27 active:text-aqua27-ink border border-aqua27/20 text-xl font-bold transition cursor-pointer">6</button>
+                    <button type="button" onclick="pressPinDigit('7')" class="py-3.5 rounded-2xl bg-ocean27-850 hover:bg-ocean27-800 active:bg-aqua27 active:text-aqua27-ink border border-aqua27/20 text-xl font-bold transition cursor-pointer">7</button>
+                    <button type="button" onclick="pressPinDigit('8')" class="py-3.5 rounded-2xl bg-ocean27-850 hover:bg-ocean27-800 active:bg-aqua27 active:text-aqua27-ink border border-aqua27/20 text-xl font-bold transition cursor-pointer">8</button>
+                    <button type="button" onclick="pressPinDigit('9')" class="py-3.5 rounded-2xl bg-ocean27-850 hover:bg-ocean27-800 active:bg-aqua27 active:text-aqua27-ink border border-aqua27/20 text-xl font-bold transition cursor-pointer">9</button>
+                    <button type="button" onclick="clearPinInput()" class="py-3.5 rounded-2xl bg-ocean27-950 hover:bg-ocean27-850 border border-aqua27/15 text-xs font-bold text-slate-300 transition cursor-pointer">ล้าง</button>
+                    <button type="button" onclick="pressPinDigit('0')" class="py-3.5 rounded-2xl bg-ocean27-850 hover:bg-ocean27-800 active:bg-aqua27 active:text-aqua27-ink border border-aqua27/20 text-xl font-bold transition cursor-pointer">0</button>
+                    <button type="button" onclick="backspacePinDigit()" class="py-3.5 rounded-2xl bg-ocean27-950 hover:bg-ocean27-850 border border-aqua27/15 text-base font-bold text-coral27-light transition cursor-pointer">
+                        <i class="fa-solid fa-delete-left"></i>
+                    </button>
+                </div>
+
+                <!-- Forgot PIN / Emergency Link -->
+                <div class="pt-2 border-t border-aqua27/15 flex items-center justify-between text-[11px]">
+                    <button type="button" onclick="showEmergencyRecoveryPane()" class="text-coral27-light hover:underline font-medium flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-life-ring text-[10px]"></i>
+                        <span>ลืมรหัส PIN? ใช้รหัสฉุกเฉิน</span>
+                    </button>
+                    <button type="button" onclick="openPinSettingsFlow()" class="text-aqua27-light/85 hover:text-aqua27 hover:underline font-medium cursor-pointer">
+                        ตั้งรหัสเอง
+                    </button>
+                </div>
+            </div>
+
+            <!-- VIEW 2: EMERGENCY CODE RECOVERY -->
+            <form id="pinEmergencySection" onsubmit="verifyEmergencyRecovery(event)" class="hidden p-6 space-y-4">
+                <div class="p-3.5 rounded-2xl bg-coral27/10 border border-coral27/30 text-xs text-slate-200 leading-relaxed">
+                    <div class="font-gamer font-bold text-coral27-light mb-0.5">
+                        <i class="fa-solid fa-key mr-1"></i>กู้คืนด้วยรหัสฉุกเฉิน (Emergency Code)
+                    </div>
+                    กรอกรหัสฉุกเฉินของคุณเพื่อปลดล็อกและตั้งรหัส PIN 4 หลักใหม่ โดยข้อมูลเกมและยอดกดดูทั้งหมดจะไม่ถูกลบ
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-aqua27-light mb-1.5">รหัสฉุกเฉิน</label>
+                    <input
+                        id="emergencyCodeInput"
+                        type="password"
+                        autocomplete="off"
+                        placeholder="กรอกรหัสฉุกเฉิน..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-950 border border-aqua27/35 focus:border-aqua27 focus:outline-none text-sm text-white tracking-wider"
+                    >
+                    <p id="emergencyErrorMsg" class="text-xs font-medium text-coral27-light mt-1.5 min-h-[1rem]"></p>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button type="button" onclick="backToPinKeypad()" class="px-4 py-2.5 rounded-xl bg-ocean27-850 hover:bg-ocean27-800 text-xs font-medium text-slate-300 cursor-pointer">
+                        &larr; กลับแป้น PIN
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-coral27 hover:bg-coral27-deep text-white text-xs font-gamer font-bold shadow-lg cursor-pointer">
+                        ปลดล็อก &amp; ตั้ง PIN ใหม่
+                    </button>
+                </div>
+            </form>
+
+            <!-- VIEW 3: CUSTOM PIN & CUSTOM EMERGENCY CODE SETTINGS -->
+            <form id="pinSetupSection" onsubmit="saveCustomPinAndEmergency(event)" class="hidden p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-aqua27-light mb-1">
+                        <i class="fa-solid fa-lock mr-1 text-aqua27"></i>ตั้งรหัส PIN ผู้ดูแลใหม่ (ตัวเลข 4 หลัก) *
+                    </label>
+                    <input
+                        id="customPinInput"
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="4"
+                        required
+                        placeholder="เช่น 2027 หรือตัวเลข 4 หลัก"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-950 border border-aqua27/35 focus:border-aqua27 focus:outline-none text-base font-gamer font-bold text-white tracking-[0.35em] text-center"
+                    >
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-coral27-light mb-1">
+                        <i class="fa-solid fa-life-ring mr-1"></i>ตั้งรหัสฉุกเฉินสำรอง (ตัวอักษรหรือตัวเลข 4 ตัวขึ้นไป) *
+                    </label>
+                    <input
+                        id="customEmergencyInput"
+                        type="text"
+                        required
+                        placeholder="เช่น SSRU2027 หรือคำลับส่วนตัว"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-ocean27-950 border border-coral27/35 focus:border-coral27 focus:outline-none text-sm font-gamer font-semibold text-white tracking-wider text-center"
+                    >
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        *จดรหัสฉุกเฉินนี้เก็บไว้ใช้ปลดล็อกกรณีลืมรหัส PIN 4 หลัก
+                    </p>
+                </div>
+
+                <p id="setupPinErrorMsg" class="text-xs font-medium text-coral27-light min-h-[1rem] text-center"></p>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closePinModal()" class="px-4 py-2.5 rounded-xl bg-ocean27-850 hover:bg-ocean27-800 text-xs font-medium text-slate-300 cursor-pointer">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-aqua27 hover:bg-aqua27-light text-aqua27-ink text-xs font-gamer font-bold shadow-lg cursor-pointer">
+                        บันทึกรหัสส่วนตัว
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-ocean27-950 text-white text-xs font-medium shadow-2xl border border-aqua27">
+        <span class="w-2.5 h-2.5 rounded-full bg-aqua27"></span>
+        <span id="toastMessage">อัปเดตข้อมูลแล้ว</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION ENGINE: CUSTOM VIDEO BINDING + SHEETS SYNC + 3D BOX ART   -->
+    <!-- ===================================================================== -->
+    <script>
+        const LOCAL_STORAGE_KEY = "playlist_pantone2027_v5";
+        const DELETED_CODES_KEY = "playlist_deleted_codes_v5";
+        const ADMIN_PIN_STORAGE_KEY = "playlist_admin_pin_v1";
+        const EMERGENCY_CODE_STORAGE_KEY = "playlist_emergency_code_v1";
+        const DEFAULT_ADMIN_PIN = "2027";
+        const DEFAULT_EMERGENCY_CODE = "SSRU2027";
+        const DEFAULT_SHEET_ID = "1QQl1HeW0J_BN8kJb7vKznqNsis_Z-xNkwcglcxqRXMM";
+        const DEFAULT_SHEET_TAB = "รายการบอร์ดเกม";
+
+        const DEFAULT_GAMES = [
+            {
+                code: "BG-001",
+                name: "Prime Climb (ไพรม์ ไคลม์)",
+                hook: "ศึกคำนวณทะลุกระดาน ใช้บวก ลบ คูณ หาร พาเบี้ยพุ่งเข้าเส้นชัยที่ 101!",
+                players: "2-4 คน",
+                time: "20-45 นาที",
+                difficulty: "ง่าย (อายุ 10+ ปี)",
+                skills: "คณิตศาสตร์ (บวก ลบ คูณ หาร), จำนวนเฉพาะ, การคิดเชิงกลยุทธ์",
+                manualUrl: "https://sites.google.com/ssru.ac.th/smartqrcodeguiding-primeclimb/full-page-embed",
+                videoUrl: "",
+                coverUrl: "",
+                status: "พร้อมใช้งาน",
+                brainStat: 88,
+                partyStat: 76,
+                views: 0
+            },
+            {
+                code: "BG-002",
+                name: "Davinci",
+                hook: "ดวลถอดรหัสลับตัวเลขของคู่แข่ง ใครอ่านใจแม่นกว่าเป็นผู้ชนะ!",
+                players: "2-4 คน",
+                time: "15 นาที",
+                difficulty: "ง่าย (อายุ 8+ ปี)",
+                skills: "ตรรกะและการอนุมาน, การสังเกต, การวางแผนกลยุทธ์",
+                manualUrl: "https://sites.google.com/ssru.ac.th/smart-qr-code-guiding-davinci/full-page-embed",
+                videoUrl: "",
+                coverUrl: "",
+                status: "พร้อมใช้งาน",
+                brainStat: 84,
+                partyStat: 74,
+                views: 0
+            },
+            {
+                code: "BG-003",
+                name: "Avalon",
+                hook: "เกมบลัฟระดับตำนาน จับผิดสมุนมอร์เดร็ดที่แฝงตัวอยู่ในโต๊ะให้เจอ!",
+                players: "5-10 คน",
+                time: "30 นาที",
+                difficulty: "ปานกลาง (อายุ 13+ ปี)",
+                skills: "การสื่อสารและการเจรจาต่อรอง, การคิดวิเคราะห์เชิงตรรกะ, การสังเกตพฤติกรรมและการคาดเดา",
+                manualUrl: "https://sites.google.com/ssru.ac.th/smart-qr-code-guiding-avalon/full-page-embed",
+                videoUrl: "",
+                coverUrl: "",
+                status: "พร้อมใช้งาน",
+                brainStat: 86,
+                partyStat: 96,
+                views: 0
+            },
+            {
+                code: "BG-004",
+                name: "Dixit",
+                hook: "ใบ้คำจากภาพฝันเหนือจินตนาการ อย่าใบ้ง่ายหรือยากเกินไปจนไม่มีใครทายถูก!",
+                players: "3-6 คน",
+                time: "30 นาที",
+                difficulty: "ง่าย (อายุ 8+ ปี)",
+                skills: "จินตนาการและความคิดสร้างสรรค์, การสื่อสารและการตีความ, การอ่านใจผู้อื่น",
+                manualUrl: "https://sites.google.com/ssru.ac.th/smartqrcodeguiding-dixit/full-page-embed",
+                videoUrl: "",
+                coverUrl: "",
+                status: "พร้อมใช้งาน",
+                brainStat: 72,
+                partyStat: 92,
+                views: 0
+            },
+            {
+                code: "BG-005",
+                name: "Quoridor",
+                hook: "วางกำแพงดักทางคู่ต่อสู้สร้างเขาวงกต ใครเดินถึงฝั่งตรงข้ามก่อนชนะ!",
+                players: "2-4 คน",
+                time: "15-20 นาที",
+                difficulty: "ง่าย (อายุ 8+ ปี)",
+                skills: "การวางแผนเชิงกลยุทธ์, การคิดวิเคราะห์ล่วงหน้า, การแก้ปัญหา",
+                manualUrl: "https://sites.google.com/ssru.ac.th/smart-qr-code-guiding-quoridor/full-page-embed",
+                videoUrl: "",
+                coverUrl: "",
+                status: "พร้อมใช้งาน",
+                brainStat: 90,
+                partyStat: 78,
+                views: 0
+            },
+            {
+                code: "BG-006",
+                name: "Long Shot",
+                hook: "สนามม้าทอยเต๋าสุดมันส์ ซื้อม้า แทงเดิมพัน และใช้สกิลพลิกเกมหน้าเส้นชัย!",
+                players: "1-8 คน",
+                time: "25 นาที",
+                difficulty: "ปานกลาง (อายุ 10+ ปี)",
+                skills: "การบริหารความเสี่ยงและความน่าจะเป็น, การวางแผนการเงิน, การตัดสินใจเชิงกลยุทธ์",
+                manualUrl: "https://sites.google.com/ssru.ac.th/smart-qr-code-guiding-longshot/full-page-embed",
+                videoUrl: "",
+                coverUrl: "",
+                status: "พร้อมใช้งาน",
+                brainStat: 76,
+                partyStat: 95,
+                views: 0
+            },
+            {
+                code: "BG-007",
+                name: "Bohnanza",
+                hook: "พ่อค้าไร่ถั่วจอมเจรจา แลกเปลี่ยนการ์ดกับเพื่อนในโต๊ะเพื่อเก็บเกี่ยวเหรียญทอง!",
+                players: "2-7 คน",
+                time: "45 นาที",
+                difficulty: "ปานกลาง (อายุ 10+ ปี)",
+                skills: "การเจรจาต่อรองและการสื่อสาร, การบริหารจัดการ, การวางแผนระยะยาว",
+                manualUrl: "https://sites.google.com/ssru.ac.th/smart-qr-code-guiding-bohnanza/full-page-embed",
+                videoUrl: "",
+                coverUrl: "",
+                status: "พร้อมใช้งาน",
+                brainStat: 82,
+                partyStat: 90,
+                views: 0
+            },
+            {
+                code: "BG-008",
+                name: "Splendor (เกมค้าเพชร)",
+                hook: "สะสมอัญมณี ซื้อการ์ดพัฒนาเหมือง และชิงแต้มเกียรติยศให้ครบ 15 แต้มก่อนใคร!",
+                players: "2-4 คน",
+                time: "30 นาที",
+                difficulty: "ง่าย (อายุ 10+ ปี)",
+                skills: "การบริหารทรัพยากร, การวางแผนกลยุทธ์, การคำนวณล่วงหน้า",
+                manualUrl: "https://www.google.com/search?q=%E0%B8%A7%E0%B8%B4%E0%B8%98%E0%B8%B5%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%99+%E0%B8%9A%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%81%E0%B8%A1+Splendor+%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD",
+                videoUrl: "https://www.youtube.com/results?search_query=%E0%B8%AA%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%99+%E0%B8%9A%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%81%E0%B8%A1+Splendor",
+                coverUrl: "",
+                status: "พร้อมใช้งาน",
+                brainStat: 85,
+                partyStat: 80,
+                views: 0
+            },
+            {
+                code: "BG-009",
+                name: "Codenames (โค้ดเนม)",
+                hook: "ศึกสายลับใบ้คำสุดป่วน เชื่อมโยงคำศัพท์ให้ทีมทายถูกก่อนจะเผลอแตะมือสังหาร!",
+                players: "4-8 คน",
+                time: "15 นาที",
+                difficulty: "ง่าย (อายุ 10+ ปี)",
+                skills: "การสื่อสาร, การเชื่อมโยงคำศัพท์, การทำงานเป็นทีม",
+                manualUrl: "https://www.google.com/search?q=%E0%B8%A7%E0%B8%B4%E0%B8%98%E0%B8%B5%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%99+%E0%B8%9A%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%81%E0%B8%A1+Codenames+%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD",
+                videoUrl: "https://www.youtube.com/results?search_query=%E0%B8%AA%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%99+%E0%B8%9A%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%81%E0%B8%A1+Codenames",
+                coverUrl: "",
+                status: "พร้อมใช้งาน",
+                brainStat: 80,
+                partyStat: 95,
+                views: 0
+            },
+            {
+                code: "BG-010",
+                name: "Exploding Kittens (เหมียวระเบิด)",
+                hook: "จั่วการ์ดวัดดวงหลบเหมียวระเบิด ใช้การ์ดแกล้งเพื่อนให้รอดเป็นคนสุดท้าย!",
+                players: "2-5 คน",
+                time: "15 นาที",
+                difficulty: "ง่าย (อายุ 7+ ปี)",
+                skills: "การบริหารความเสี่ยง, การอ่านใจ, ไหวพริบปฏิภาณ",
+                manualUrl: "https://www.google.com/search?q=%E0%B8%A7%E0%B8%B4%E0%B8%98%E0%B8%B5%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%99+%E0%B8%9A%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%81%E0%B8%A1+Exploding+Kittens+%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD",
+                videoUrl: "https://www.youtube.com/results?search_query=%E0%B8%AA%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%99+%E0%B9%80%E0%B8%AB%E0%B8%A1%E0%B8%B5%E0%B8%A2%E0%B8%A7%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B8%94+Exploding+Kittens",
+                coverUrl: "",
+                status: "พร้อมใช้งาน",
+                brainStat: 65,
+                partyStat: 96,
+                views: 0
+            },
+            {
+                code: "BG-011",
+                name: "Azul (อาซูล)",
+                hook: "คัดเลือกกระเบื้องโมเสกสุดสวยมาตกแต่งผนังพระราชวัง วางแผนทำคอมโบคะแนนสูงสุด!",
+                players: "2-4 คน",
+                time: "30-45 นาที",
+                difficulty: "ปานกลาง (อายุ 8+ ปี)",
+                skills: "การวางแผนเชิงพื้นที่, การคิดวิเคราะห์, การตัดเกมคู่แข่ง",
+                manualUrl: "https://www.google.com/search?q=%E0%B8%A7%E0%B8%B4%E0%B8%98%E0%B8%B5%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%99+%E0%B8%9A%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%81%E0%B8%A1+Azul+%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD",
+                videoUrl: "https://www.youtube.com/results?search_query=%E0%B8%AA%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%99+%E0%B8%9A%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%81%E0%B8%A1+Azul",
+                coverUrl: "",
+                status: "พร้อมใช้งาน",
+                brainStat: 88,
+                partyStat: 78,
+                views: 0
+            }
+        ];
+
+        const CATEGORY_TITLES = {
+            all: "รายการบอร์ดเกมทั้งหมด",
+            popular: "ฮิตติดอันดับ (Top Pick)",
+            easy: "มือใหม่กางเล่นง่าย",
+            medium: "วางแผน / ชิงไหวพริบ",
+            quick: "จบไวใน 25 นาที",
+            ready: "พร้อมใช้งานทันที"
+        };
+
+        // =====================================================================
+        // ADMIN PIN & EMERGENCY RECOVERY ENGINE
+        // =====================================================================
+        let pinBuffer = "";
+        let pinSuccessCallback = null;
+        let pinMode = "verify"; // 'verify' | 'open_settings'
+
+        function getStoredAdminPin() {
+            try {
+                const saved = localStorage.getItem(ADMIN_PIN_STORAGE_KEY);
+                if (saved && /^\d{4}$/.test(saved)) return saved;
+            } catch (e) {}
+            return DEFAULT_ADMIN_PIN;
+        }
+
+        function setStoredAdminPin(newPin) {
+            try {
+                localStorage.setItem(ADMIN_PIN_STORAGE_KEY, newPin);
+            } catch (e) {}
+        }
+
+        function getStoredEmergencyCode() {
+            try {
+                const saved = localStorage.getItem(EMERGENCY_CODE_STORAGE_KEY);
+                if (saved && saved.trim().length >= 4) return saved.trim();
+            } catch (e) {}
+            return DEFAULT_EMERGENCY_CODE;
+        }
+
+        function setStoredEmergencyCode(newCode) {
+            try {
+                localStorage.setItem(EMERGENCY_CODE_STORAGE_KEY, newCode.trim());
+            } catch (e) {}
+        }
+
+        function switchPinModalView(viewName) {
+            document.getElementById("pinKeypadSection").classList.toggle("hidden", viewName !== "keypad");
+            document.getElementById("pinEmergencySection").classList.toggle("hidden", viewName !== "emergency");
+            document.getElementById("pinSetupSection").classList.toggle("hidden", viewName !== "setup");
+        }
+
+        function updatePinDotsUI() {
+            const dots = document.querySelectorAll("#pinDotsContainer .pin-dot");
+            dots.forEach((dot, idx) => {
+                if (idx < pinBuffer.length) {
+                    dot.className = "pin-dot w-4 h-4 rounded-full border-2 border-aqua27 bg-aqua27 scale-110 transition-all duration-150 shadow-[0_0_10px_rgba(133,206,209,0.8)]";
+                } else {
+                    dot.className = "pin-dot w-4 h-4 rounded-full border-2 border-aqua27/50 bg-ocean27-950 transition-all duration-150";
+                }
+            });
+        }
+
+        function requireAdminPin(subtitleText, onVerified) {
+            pinMode = "verify";
+            pinBuffer = "";
+            pinSuccessCallback = onVerified;
+            document.getElementById("pinModalTitle").textContent = "ใส่รหัส PIN ผู้ดูแล";
+            document.getElementById("pinModalSubtitle").textContent = subtitleText || "กรอกรหัส 4 หลักเพื่อดำเนินการต่อ";
+            document.getElementById("pinErrorMsg").textContent = "";
+            switchPinModalView("keypad");
+            updatePinDotsUI();
+
+            const modal = document.getElementById("pinModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        window.openPinSettingsFlow = function() {
+            pinMode = "open_settings";
+            pinBuffer = "";
+            document.getElementById("pinModalTitle").textContent = "ยืนยันตัวตนเพื่อตั้งรหัสใหม่";
+            document.getElementById("pinModalSubtitle").textContent = "กรอกรหัส PIN เดิม 4 หลัก (หรือกดใช้รหัสฉุกเฉินด้านล่าง)";
+            document.getElementById("pinErrorMsg").textContent = "";
+            switchPinModalView("keypad");
+            updatePinDotsUI();
+
+            const modal = document.getElementById("pinModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        };
+
+        window.startChangeAdminPin = window.openPinSettingsFlow;
+
+        window.showEmergencyRecoveryPane = function() {
+            document.getElementById("pinModalTitle").textContent = "กู้คืนด้วยรหัสฉุกเฉิน";
+            document.getElementById("pinModalSubtitle").textContent = "ปลดล็อกเพื่อตั้งรหัส PIN 4 หลักใหม่";
+            document.getElementById("emergencyCodeInput").value = "";
+            document.getElementById("emergencyErrorMsg").textContent = "";
+            switchPinModalView("emergency");
+            setTimeout(() => document.getElementById("emergencyCodeInput").focus(), 80);
+        };
+
+        window.backToPinKeypad = function() {
+            pinBuffer = "";
+            updatePinDotsUI();
+            document.getElementById("pinModalTitle").textContent = "ใส่รหัส PIN ผู้ดูแล";
+            document.getElementById("pinModalSubtitle").textContent = "กรอกรหัส 4 หลักเพื่อดำเนินการต่อ";
+            document.getElementById("pinErrorMsg").textContent = "";
+            switchPinModalView("keypad");
+        };
+
+        function openCustomPinSetupPane() {
+            document.getElementById("pinModalTitle").textContent = "ตั้งรหัส PIN & รหัสฉุกเฉินเอง";
+            document.getElementById("pinModalSubtitle").textContent = "กำหนดรหัสส่วนตัวสำหรับดูแลระบบ";
+            document.getElementById("customPinInput").value = getStoredAdminPin();
+            document.getElementById("customEmergencyInput").value = getStoredEmergencyCode();
+            document.getElementById("setupPinErrorMsg").textContent = "";
+            switchPinModalView("setup");
+            setTimeout(() => {
+                const input = document.getElementById("customPinInput");
+                input.focus();
+                input.select();
+            }, 80);
+        }
+
+        window.verifyEmergencyRecovery = function(e) {
+            e.preventDefault();
+            const entered = (document.getElementById("emergencyCodeInput").value || "").trim();
+            const currentEmergency = getStoredEmergencyCode();
+
+            if (entered && entered.toLowerCase() === currentEmergency.toLowerCase()) {
+                openCustomPinSetupPane();
+                showToast("ยืนยันรหัสฉุกเฉินสำเร็จ ตั้งรหัสใหม่ได้เลย");
+            } else {
+                document.getElementById("emergencyErrorMsg").textContent = "รหัสฉุกเฉินไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง";
+            }
+        };
+
+        window.saveCustomPinAndEmergency = function(e) {
+            e.preventDefault();
+            const newPin = (document.getElementById("customPinInput").value || "").trim();
+            const newEmergency = (document.getElementById("customEmergencyInput").value || "").trim();
+            const errEl = document.getElementById("setupPinErrorMsg");
+
+            if (!/^\d{4}$/.test(newPin)) {
+                errEl.textContent = "รหัส PIN ต้องเป็นตัวเลข 4 หลักเท่านั้น (เช่น 2569)";
+                return;
+            }
+            if (newEmergency.length < 4) {
+                errEl.textContent = "รหัสฉุกเฉินต้องมีความยาวอย่างน้อย 4 ตัวอักษร/ตัวเลข";
+                return;
+            }
+            if (newEmergency === newPin) {
+                errEl.textContent = "รหัสฉุกเฉินไม่ควรซ้ำกับรหัส PIN 4 หลัก";
+                return;
+            }
+
+            setStoredAdminPin(newPin);
+            setStoredEmergencyCode(newEmergency);
+
+            const pendingCb = pinSuccessCallback;
+            window.closePinModal();
+            showToast("บันทึกรหัส PIN และรหัสฉุกเฉินใหม่เรียบร้อยแล้ว");
+
+            if (typeof pendingCb === "function") {
+                pendingCb();
+            }
+        };
+
+        window.closePinModal = function() {
+            pinBuffer = "";
+            pinSuccessCallback = null;
+            switchPinModalView("keypad");
+            const modal = document.getElementById("pinModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        };
+
+        window.clearPinInput = function() {
+            pinBuffer = "";
+            document.getElementById("pinErrorMsg").textContent = "";
+            updatePinDotsUI();
+        };
+
+        window.backspacePinDigit = function() {
+            if (pinBuffer.length > 0) {
+                pinBuffer = pinBuffer.slice(0, -1);
+                document.getElementById("pinErrorMsg").textContent = "";
+                updatePinDotsUI();
+            }
+        };
+
+        window.pressPinDigit = function(digit) {
+            if (pinBuffer.length >= 4) return;
+            pinBuffer += String(digit);
+            document.getElementById("pinErrorMsg").textContent = "";
+            updatePinDotsUI();
+
+            if (pinBuffer.length === 4) {
+                setTimeout(evaluateEnteredPin, 130);
+            }
+        };
+
+        function evaluateEnteredPin() {
+            const currentPin = getStoredAdminPin();
+
+            if (pinMode === "verify") {
+                if (pinBuffer === currentPin) {
+                    const cb = pinSuccessCallback;
+                    window.closePinModal();
+                    if (typeof cb === "function") cb();
+                } else {
+                    pinBuffer = "";
+                    updatePinDotsUI();
+                    document.getElementById("pinErrorMsg").textContent = "รหัส PIN ไม่ถูกต้อง กรุณาลองใหม่";
+                }
+                return;
+            }
+
+            if (pinMode === "open_settings") {
+                if (pinBuffer === currentPin) {
+                    pinBuffer = "";
+                    updatePinDotsUI();
+                    openCustomPinSetupPane();
+                } else {
+                    pinBuffer = "";
+                    updatePinDotsUI();
+                    document.getElementById("pinErrorMsg").textContent = "รหัส PIN เดิมไม่ถูกต้อง (หากลืมให้กดใช้รหัสฉุกเฉิน)";
+                }
+            }
+        }
+
+        // =====================================================================
+        // STORAGE & MERGE HELPERS
+        // =====================================================================
+        function getDeletedCodes() {
+            try {
+                const raw = localStorage.getItem(DELETED_CODES_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveDeletedCodes(codes) {
+            try {
+                localStorage.setItem(DELETED_CODES_KEY, JSON.stringify(codes));
+            } catch (e) {}
+        }
+
+        function mergeGameLists(baseList, incomingList) {
+            const deleted = new Set(getDeletedCodes());
+            const map = new Map();
+
+            (baseList || []).forEach(g => {
+                if (g && g.code && !deleted.has(g.code.trim())) {
+                    map.set(g.code.trim(), { ...g });
+                }
+            });
+
+            (incomingList || []).forEach(g => {
+                if (!g || !g.code) return;
+                const code = g.code.trim();
+                if (g.deleted || deleted.has(code)) {
+                    map.delete(code);
+                    return;
+                }
+                const prev = map.get(code);
+                if (prev) {
+                    map.set(code, {
+                        ...prev,
+                        ...g,
+                        hook: g.hook || prev.hook || "",
+                        manualUrl: (g.manualUrl && g.manualUrl !== "#") ? g.manualUrl : (prev.manualUrl || "#"),
+                        videoUrl: g.videoUrl || prev.videoUrl || "",
+                        coverUrl: g.coverUrl || prev.coverUrl || "",
+                        views: Math.max(Number(prev.views) || 0, Number(g.views) || 0)
+                    });
+                } else {
+                    map.set(code, { ...g, views: Number(g.views) || 0 });
+                }
+            });
+
+            return Array.from(map.values()).sort((a, b) => (a.code || "").localeCompare(b.code || ""));
+        }
+
+        function loadFromLocalCache() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        const merged = mergeGameLists(DEFAULT_GAMES, parsed);
+                        if (merged.length > 0) return merged;
+                    }
+                }
+            } catch (e) {
+                console.warn("Local cache read error:", e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_GAMES));
+        }
+
+        function saveToLocalCache() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(games));
+            } catch (e) {
+                console.warn("Local cache write error:", e);
+            }
+        }
+
+        let games = loadFromLocalCache();
+        let activeFilter = "all";
+        let activeSort = "code";
+        let selectedPlayerFilter = 0;
+        let currentSelectedIndex = null;
+        let db = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== "undefined" ? __app_id : "playdeck-pantone2027";
+
+        let fbFns = null;
+
+        function sanitizeDocId(code) {
+            return String(code || "game").replace(/[^a-zA-Z0-9_-]/g, "_");
+        }
+
+        async function persistGameData(game) {
+            saveToLocalCache();
+            if (!db || !currentUser || !fbFns || !game || !game.code) return;
+            try {
+                const ref = fbFns.doc(db, "artifacts", appId, "public", "data", "boardgames_v5", sanitizeDocId(game.code));
+                await fbFns.setDoc(ref, {
+                    ...game,
+                    deleted: false,
+                    views: Number(game.views) || 0,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (err) {
+                console.warn("Firestore save skipped:", err);
+            }
+        }
+
+        async function removeGameData(code) {
+            saveToLocalCache();
+            if (!db || !currentUser || !fbFns || !code) return;
+            try {
+                const ref = fbFns.doc(db, "artifacts", appId, "public", "data", "boardgames_v5", sanitizeDocId(code));
+                await fbFns.setDoc(ref, { code, deleted: true, updatedAt: Date.now() }, { merge: true });
+            } catch (err) {
+                console.warn("Firestore delete skipped:", err);
+            }
+        }
+
+        async function initFirebase() {
+            if (typeof __firebase_config === "undefined" || !__firebase_config) return;
+            try {
+                const [appMod, authMod, fsMod] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+                ]);
+                fbFns = fsMod;
+                const config = JSON.parse(__firebase_config);
+                const app = appMod.initializeApp(config);
+                const auth = authMod.getAuth(app);
+                db = fsMod.getFirestore(app);
+
+                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                    await authMod.signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await authMod.signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+
+                const colRef = fsMod.collection(db, "artifacts", appId, "public", "data", "boardgames_v5");
+                fsMod.onSnapshot(colRef, async (snapshot) => {
+                    if (snapshot.empty) {
+                        for (const item of games) {
+                            await persistGameData(item);
+                        }
+                        return;
+                    }
+                    const cloudItems = [];
+                    snapshot.forEach(d => {
+                        const item = d.data();
+                        if (item && item.code) cloudItems.push(item);
+                    });
+                    if (cloudItems.length > 0) {
+                        games = mergeGameLists(games, cloudItems);
+                        saveToLocalCache();
+                        renderGames();
+                    }
+                });
+            } catch (err) {
+                console.warn("Firebase init fallback to local storage:", err);
+            }
+        }
+
+        // =====================================================================
+        // BOARD GAME BOX COVER RESOLVER (UNIQUE REAL BOX FRONT PER GAME)
+        // =====================================================================
+        let boxArtSeq = 0;
+
+        const BOARD_GAME_BOX_ALIASES = {
+            "primeclimb": "Prime Climb Math Board Game",
+            "prime climb": "Prime Climb Math Board Game",
+            "davinci": "Da Vinci Code Board Game Coda",
+            "da vinci": "Da Vinci Code Board Game Coda",
+            "avalon": "The Resistance Avalon Board Game",
+            "dixit": "Dixit Board Game Libellud",
+            "quoridor": "Quoridor Gigamic Board Game",
+            "longshot": "Long Shot The Dice Game Board Game",
+            "long shot": "Long Shot The Dice Game Board Game",
+            "bohnanza": "Bohnanza Card Game Amigo",
+            "splendor": "Splendor Board Game Space Cowboys",
+            "catan": "CATAN Board Game Box",
+            "codenames": "Codenames Board Game Czech Games",
+            "dobble": "Dobble Spot It Card Game Tin",
+            "spotit": "Spot It Dobble Game",
+            "spot it": "Spot It Dobble Game",
+            "azul": "Azul Board Game Plan B",
+            "carcassonne": "Carcassonne Board Game Z-Man",
+            "tickettoride": "Ticket to Ride Board Game Days of Wonder",
+            "ticket to ride": "Ticket to Ride Board Game Days of Wonder",
+            "coup": "Coup Card Game Indie Boards",
+            "werewolf": "Ultimate Werewolf Card Game Bezier",
+            "onenight": "One Night Ultimate Werewolf Board Game",
+            "uno": "UNO Card Game Box Mattel",
+            "explodingkittens": "Exploding Kittens Card Game Box",
+            "exploding kittens": "Exploding Kittens Card Game Box",
+            "blokus": "Blokus Board Game Mattel",
+            "rummikub": "Rummikub Board Game Box",
+            "santorini": "Santorini Board Game Roxley",
+            "saboteur": "Saboteur Card Game Amigo",
+            "sequence": "Sequence Board Game Goliath",
+            "jenga": "Jenga Classic Game Box Hasbro",
+            "halligalli": "Halli Galli Game Amigo",
+            "halli galli": "Halli Galli Game Amigo",
+            "sushigo": "Sushi Go Card Game Gamewright",
+            "sushi go": "Sushi Go Card Game Gamewright",
+            "loveletter": "Love Letter Card Game Z-Man",
+            "love letter": "Love Letter Card Game Z-Man",
+            "camelup": "Camel Up Board Game",
+            "camel up": "Camel Up Board Game",
+            "kingoftokyo": "King of Tokyo Board Game IELLO",
+            "king of tokyo": "King of Tokyo Board Game IELLO",
+            "7wonders": "7 Wonders Board Game Repos",
+            "7 wonders": "7 Wonders Board Game Repos",
+            "patchwork": "Patchwork Board Game Lookout",
+            "ubongo": "Ubongo Board Game Kosmos",
+            "labyrinth": "Ravensburger Labyrinth Board Game",
+            "cluedo": "Cluedo Classic Mystery Board Game",
+            "clue": "Clue Board Game Hasbro",
+            "mastermind": "Mastermind Code Breaking Game Box",
+            "othello": "Othello Classic Board Game Box",
+            "monopoly": "Monopoly Classic Board Game Box",
+            "chinatown": "Chinatown Board Game Z-Man",
+            "modernart": "Modern Art Board Game CMON",
+            "modern art": "Modern Art Board Game CMON",
+            "set": "SET Family Game of Visual Perception Box",
+            "amath": "A-Math Crossword Math Board Game",
+            "a-math": "A-Math Crossword Math Board Game",
+            "ito": "ito Cooperative Card Game Box",
+            "insider": "Insider Oink Games Box",
+            "bang": "BANG! Card Game dV Giochi",
+            "citadels": "Citadels Board Game Box",
+            "jaipur": "Jaipur Card Game Space Cowboys",
+            "cascadia": "Cascadia Board Game Flatout",
+            "wingspan": "Wingspan Board Game Stonemaier",
+            "gizmos": "Gizmos Board Game CMON",
+            "pandemic": "Pandemic Board Game Z-Man",
+            "qwirkle": "Qwirkle Board Game MindWare",
+            "takenoko": "Takenoko Board Game Bombyx",
+            "justone": "Just One Party Game Repos",
+            "just one": "Just One Party Game Repos",
+            "hanabi": "Hanabi Card Game Box",
+            "themind": "The Mind Card Game NSV",
+            "the mind": "The Mind Card Game NSV"
+        };
+
+        function extractCustomCoverCandidates(url) {
+            if (!url || typeof url !== "string") return [];
+            const trimmed = url.trim();
+            if (!trimmed) return [];
+
+            const driveMatch = trimmed.match(/\/d\/([a-zA-Z0-9_-]{15,})/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+            if (trimmed.includes("drive.google.com") && driveMatch && driveMatch[1]) {
+                const fileId = driveMatch[1];
+                return [
+                    `https://lh3.googleusercontent.com/d/${fileId}=w500`,
+                    `https://drive.google.com/thumbnail?id=${fileId}&sz=w500`
+                ];
+            }
+            return [trimmed];
+        }
+
+        function extractSlugFromUrl(url) {
+            if (!url) return "";
+            const m = String(url).match(/guiding-([a-z0-9-]+)/i);
+            return m && m[1] ? m[1].replace(/-/g, " ").trim() : "";
+        }
+
+        function resolveGameBoxSearchTerms(game) {
+            const rawName = String(game?.name || "").trim();
+            const urlSlug = extractSlugFromUrl(game?.manualUrl || "");
+
+            let engTitle = "";
+            const beforeParen = (rawName.split("(")[0] || "").trim();
+            const insideParenMatch = rawName.match(/\(([A-Za-z0-9\s:'!&-]+)\)/);
+
+            if (/[A-Za-z]/.test(beforeParen)) {
+                engTitle = beforeParen.replace(/[^\w\s:'!&-]/g, " ").replace(/\s+/g, " ").trim();
+            } else if (insideParenMatch && insideParenMatch[1]) {
+                engTitle = insideParenMatch[1].trim();
+            }
+
+            const baseKey = (engTitle || urlSlug || rawName).toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim();
+            const compactKey = baseKey.replace(/[\s-]+/g, "");
+
+            const mappedAlias = BOARD_GAME_BOX_ALIASES[baseKey] || BOARD_GAME_BOX_ALIASES[compactKey] || "";
+            const primaryName = mappedAlias || engTitle || urlSlug || rawName || game?.code || "Board Game";
+
+            return {
+                primaryQuery: mappedAlias ? `${mappedAlias} front box cover` : `${primaryName} board game front box cover`,
+                secondaryQuery: `${engTitle || urlSlug || rawName} board game box`,
+                thaiQuery: `บอร์ดเกม ${rawName} กล่องเกม`
+            };
+        }
+
+        function getCoverImageCandidates(game) {
+            const list = [];
+            const customUrls = extractCustomCoverCandidates(game?.coverUrl);
+            customUrls.forEach(u => {
+                if (u && !list.includes(u)) list.push(u);
+            });
+
+            const terms = resolveGameBoxSearchTerms(game);
+            list.push(`https://tse2.mm.bing.net/th?q=${encodeURIComponent(terms.primaryQuery)}&w=320&h=384&c=7&rs=1&p=0&qlt=90&o=5&pid=1.7&mkt=en-US`);
+            list.push(`https://tse4.mm.bing.net/th?q=${encodeURIComponent(terms.secondaryQuery)}&w=320&h=384&c=7&rs=1&p=0&qlt=90&o=5&pid=1.7`);
+            list.push(`https://tse1.mm.bing.net/th?q=${encodeURIComponent(terms.thaiQuery)}&w=320&h=384&c=7&rs=1&p=0&qlt=90&o=5&pid=1.7`);
+            return list;
+        }
+
+        window.handleCoverImgError = function(imgEl) {
+            try {
+                const candidates = JSON.parse(imgEl.dataset.candidates || "[]");
+                const nextIdx = parseInt(imgEl.dataset.idx || "0", 10) + 1;
+                if (nextIdx < candidates.length) {
+                    imgEl.dataset.idx = String(nextIdx);
+                    imgEl.src = candidates[nextIdx];
+                } else {
+                    imgEl.style.display = "none";
+                }
+            } catch (e) {
+                imgEl.style.display = "none";
+            }
+        };
+
+        window.handleCoverImgLoad = function(imgEl) {
+            if (imgEl.naturalWidth <= 8 || imgEl.naturalHeight <= 8) {
+                window.handleCoverImgError(imgEl);
+                return;
+            }
+            imgEl.style.opacity = "1";
+        };
+
+        function createIllustratedBoxSVG(game) {
+            const uid = "boxgrad_" + (++boxArtSeq);
+            const rawName = String(game?.name || "BOARD GAME").trim();
+            const lower = `${rawName} ${game?.code || ""} ${extractSlugFromUrl(game?.manualUrl || "")}`.toLowerCase();
+            const cleanTitle = (rawName.split("(")[0] || rawName).trim() || rawName;
+            const shortLine = cleanTitle.length > 12 ? cleanTitle.slice(0, 11) + "…" : cleanTitle;
+
+            if (lower.includes("prime climb") || lower.includes("primeclimb") || lower.includes("ไพรม์")) {
+                return `<svg viewBox="0 0 120 156" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+                    <defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0E4D5C"/><stop offset="100%" stop-color="#071E24"/></linearGradient></defs>
+                    <rect width="120" height="156" fill="url(#${uid})"/>
+                    <circle cx="62" cy="86" r="38" fill="#85CED1" opacity="0.22"/>
+                    <circle cx="62" cy="86" r="27" fill="none" stroke="#85CED1" stroke-width="3" stroke-dasharray="8 4"/>
+                    <circle cx="62" cy="86" r="16" fill="#EE6F57"/>
+                    <text x="62" y="90" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800" font-family="sans-serif">101</text>
+                    <rect x="12" y="14" width="98" height="22" rx="5" fill="#85CED1"/>
+                    <text x="61" y="29" text-anchor="middle" fill="#071E24" font-size="10.5" font-weight="900" font-family="sans-serif">PRIME CLIMB</text>
+                    <text x="62" y="140" text-anchor="middle" fill="#BCE7E9" font-size="8.5" font-weight="700" font-family="sans-serif">MATH STRATEGY</text>
+                </svg>`;
+            }
+
+            if (lower.includes("davinci") || lower.includes("da vinci") || lower.includes("ดา วินชี")) {
+                return `<svg viewBox="0 0 120 156" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+                    <defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1A2B44"/><stop offset="100%" stop-color="#0D1726"/></linearGradient></defs>
+                    <rect width="120" height="156" fill="url(#${uid})"/>
+                    <rect x="22" y="54" width="22" height="36" rx="4" fill="#111827" stroke="#BCE7E9" stroke-width="1.5"/>
+                    <text x="33" y="78" text-anchor="middle" fill="#85CED1" font-size="16" font-weight="800">3</text>
+                    <rect x="50" y="50" width="22" height="36" rx="4" fill="#F8FAFC"/>
+                    <text x="61" y="74" text-anchor="middle" fill="#0D1726" font-size="16" font-weight="800">7</text>
+                    <rect x="78" y="56" width="22" height="36" rx="4" fill="#111827" stroke="#EE6F57" stroke-width="1.5"/>
+                    <text x="89" y="80" text-anchor="middle" fill="#F7A392" font-size="16" font-weight="800">?</text>
+                    <rect x="12" y="14" width="98" height="22" rx="5" fill="#BCE7E9"/>
+                    <text x="61" y="29" text-anchor="middle" fill="#071E24" font-size="10.5" font-weight="900">DA VINCI</text>
+                    <text x="62" y="140" text-anchor="middle" fill="#BCE7E9" font-size="8.5" font-weight="700">CODE BREAKER</text>
+                </svg>`;
+            }
+
+            if (lower.includes("avalon") || lower.includes("อวาลอน")) {
+                return `<svg viewBox="0 0 120 156" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+                    <defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3B1933"/><stop offset="100%" stop-color="#170813"/></linearGradient></defs>
+                    <rect width="120" height="156" fill="url(#${uid})"/>
+                    <path d="M40,54 L84,54 L84,82 C84,100 62,112 62,112 C62,112 40,100 40,82 Z" fill="#2A1124" stroke="#F7A392" stroke-width="2.2"/>
+                    <line x1="62" y1="42" x2="62" y2="104" stroke="#85CED1" stroke-width="2.5"/>
+                    <line x1="50" y1="54" x2="74" y2="54" stroke="#F7A392" stroke-width="2.5"/>
+                    <rect x="12" y="14" width="98" height="22" rx="5" fill="#EE6F57"/>
+                    <text x="61" y="29" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900">AVALON</text>
+                    <text x="62" y="140" text-anchor="middle" fill="#F7A392" font-size="8.5" font-weight="700">SOCIAL DEDUCTION</text>
+                </svg>`;
+            }
+
+            if (lower.includes("dixit") || lower.includes("ดิกซิท")) {
+                return `<svg viewBox="0 0 120 156" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+                    <defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#17464B"/><stop offset="100%" stop-color="#0B2226"/></linearGradient></defs>
+                    <rect width="120" height="156" fill="url(#${uid})"/>
+                    <circle cx="66" cy="78" r="28" fill="#85CED1" opacity="0.35"/>
+                    <path d="M56,56 A20,20 0 1,0 82,82 A15,15 0 1,1 56,56 Z" fill="#BCE7E9"/>
+                    <circle cx="44" cy="96" r="10" fill="#72C69B"/>
+                    <rect x="12" y="14" width="98" height="22" rx="5" fill="#72C69B"/>
+                    <text x="61" y="29" text-anchor="middle" fill="#071E24" font-size="11.5" font-weight="900">DIXIT</text>
+                    <text x="62" y="140" text-anchor="middle" fill="#85CED1" font-size="8.5" font-weight="700">IMAGINATION</text>
+                </svg>`;
+            }
+
+            if (lower.includes("quoridor") || lower.includes("ควอริเดอร์") || lower.includes("ควอริดอร์")) {
+                return `<svg viewBox="0 0 120 156" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+                    <defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4A2E1B"/><stop offset="100%" stop-color="#1E1109"/></linearGradient></defs>
+                    <rect width="120" height="156" fill="url(#${uid})"/>
+                    <rect x="28" y="48" width="68" height="68" rx="6" fill="#2A180D" stroke="#85CED1" stroke-width="1.5"/>
+                    <line x1="50" y1="48" x2="50" y2="116" stroke="#85CED1" stroke-width="1" opacity="0.45"/>
+                    <line x1="74" y1="48" x2="74" y2="116" stroke="#85CED1" stroke-width="1" opacity="0.45"/>
+                    <line x1="28" y1="70" x2="96" y2="70" stroke="#85CED1" stroke-width="1" opacity="0.45"/>
+                    <line x1="28" y1="94" x2="96" y2="94" stroke="#85CED1" stroke-width="1" opacity="0.45"/>
+                    <rect x="30" y="68" width="24" height="4" rx="2" fill="#EE6F57"/>
+                    <circle cx="62" cy="59" r="6" fill="#85CED1"/>
+                    <circle cx="62" cy="105" r="6" fill="#72C69B"/>
+                    <rect x="12" y="14" width="98" height="22" rx="5" fill="#85CED1"/>
+                    <text x="61" y="29" text-anchor="middle" fill="#071E24" font-size="10.5" font-weight="900">QUORIDOR</text>
+                    <text x="62" y="140" text-anchor="middle" fill="#72C69B" font-size="8.5" font-weight="700">MAZE TACTICS</text>
+                </svg>`;
+            }
+
+            if (lower.includes("long shot") || lower.includes("longshot") || lower.includes("ลองช็อต")) {
+                return `<svg viewBox="0 0 120 156" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+                    <defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1A4A36"/><stop offset="100%" stop-color="#0A1F16"/></linearGradient></defs>
+                    <rect width="120" height="156" fill="url(#${uid})"/>
+                    <circle cx="62" cy="82" r="28" fill="#72C69B" opacity="0.25"/>
+                    <rect x="42" y="62" width="40" height="40" rx="8" fill="#0F2E22" stroke="#72C69B" stroke-width="2"/>
+                    <circle cx="53" cy="73" r="3" fill="#FFFFFF"/><circle cx="71" cy="73" r="3" fill="#FFFFFF"/>
+                    <circle cx="62" cy="82" r="3.5" fill="#EE6F57"/>
+                    <circle cx="53" cy="91" r="3" fill="#FFFFFF"/><circle cx="71" cy="91" r="3" fill="#FFFFFF"/>
+                    <rect x="12" y="14" width="98" height="22" rx="5" fill="#72C69B"/>
+                    <text x="61" y="29" text-anchor="middle" fill="#071E24" font-size="10.5" font-weight="900">LONG SHOT</text>
+                    <text x="62" y="140" text-anchor="middle" fill="#85CED1" font-size="8.5" font-weight="700">DICE DERBY</text>
+                </svg>`;
+            }
+
+            if (lower.includes("bohnanza") || lower.includes("โบแนนซ่า")) {
+                return `<svg viewBox="0 0 120 156" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+                    <defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5A261E"/><stop offset="100%" stop-color="#220D0A"/></linearGradient></defs>
+                    <rect width="120" height="156" fill="url(#${uid})"/>
+                    <ellipse cx="62" cy="82" rx="22" ry="30" transform="rotate(-18 62 82)" fill="#72C69B" stroke="#BCE7E9" stroke-width="2"/>
+                    <circle cx="55" cy="74" r="5.5" fill="#EE6F57"/><circle cx="64" cy="82" r="5.5" fill="#85CED1"/><circle cx="71" cy="91" r="5.5" fill="#F7A392"/>
+                    <rect x="12" y="14" width="98" height="22" rx="5" fill="#EE6F57"/>
+                    <text x="61" y="29" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="900">BOHNANZA</text>
+                    <text x="62" y="140" text-anchor="middle" fill="#F7A392" font-size="8.5" font-weight="700">BEAN TRADE</text>
+                </svg>`;
+            }
+
+            // Distinct procedural SVG box design per game
+            let hash = 0;
+            const seedStr = `${game?.code || ""}_${rawName}`;
+            for (let i = 0; i < seedStr.length; i++) {
+                hash = (hash * 33 + seedStr.charCodeAt(i)) >>> 0;
+            }
+
+            const palettes = [
+                { bg1: "#134E4A", bg2: "#081C20", acc: "#85CED1", sub: "#2DD4BF" },
+                { bg1: "#1E3A8A", bg2: "#0B1533", acc: "#93C5FD", sub: "#38BDF8" },
+                { bg1: "#581C87", bg2: "#1E0B36", acc: "#E9D5FF", sub: "#C084FC" },
+                { bg1: "#7C2D12", bg2: "#271007", acc: "#FDBA74", sub: "#FB923C" },
+                { bg1: "#14532D", bg2: "#062112", acc: "#86EFAC", sub: "#4ADE80" },
+                { bg1: "#831843", bg2: "#2B0816", acc: "#FBCFE8", sub: "#F472B6" },
+                { bg1: "#312E81", bg2: "#111033", acc: "#C7D2FE", sub: "#818CF8" },
+                { bg1: "#78350F", bg2: "#261105", acc: "#FDE68A", sub: "#FBBF24" }
+            ];
+            const pal = palettes[hash % palettes.length];
+            const motifType = (hash >> 3) % 6;
+
+            let motifSvg = "";
+            if (motifType === 0) {
+                motifSvg = `<polygon points="62,50 90,66 90,98 62,114 34,98 34,66" fill="${pal.sub}" opacity="0.25" stroke="${pal.acc}" stroke-width="2.5"/>
+                            <circle cx="62" cy="82" r="13" fill="${pal.acc}"/>`;
+            } else if (motifType === 1) {
+                motifSvg = `<circle cx="62" cy="60" r="10" fill="${pal.acc}"/>
+                            <path d="M44,76 C44,69 80,69 80,76 L86,92 L74,94 L77,112 L62,104 L47,112 L50,94 L38,92 Z" fill="${pal.sub}" stroke="#FFFFFF" stroke-width="1.5"/>`;
+            } else if (motifType === 2) {
+                motifSvg = `<polygon points="62,48 92,68 82,106 42,106 32,68" fill="none" stroke="${pal.acc}" stroke-width="2.5"/>
+                            <polygon points="62,56 80,88 44,88" fill="${pal.sub}" opacity="0.85"/>`;
+            } else if (motifType === 3) {
+                motifSvg = `<path d="M34,102 L40,64 L54,80 L62,56 L70,80 L84,64 L90,102 Z" fill="${pal.sub}" stroke="${pal.acc}" stroke-width="2"/>
+                            <rect x="34" y="104" width="56" height="6" rx="2" fill="${pal.acc}"/>`;
+            } else if (motifType === 4) {
+                motifSvg = `<polygon points="62,48 86,74 62,114 38,74" fill="${pal.sub}" stroke="#FFFFFF" stroke-width="1.8"/>
+                            <polyline points="38,74 62,82 86,74" fill="none" stroke="${pal.acc}" stroke-width="1.8"/>`;
+            } else {
+                motifSvg = `<rect x="30" y="54" width="34" height="48" rx="5" transform="rotate(-10 47 78)" fill="#F8FAFC" stroke="${pal.sub}" stroke-width="2"/>
+                            <rect x="54" y="56" width="34" height="48" rx="5" transform="rotate(9 71 80)" fill="${pal.sub}" stroke="#FFFFFF" stroke-width="1.8"/>`;
+            }
+
+            return `<svg viewBox="0 0 120 156" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${pal.bg1}"/><stop offset="100%" stop-color="${pal.bg2}"/></linearGradient></defs>
+                <rect width="120" height="156" fill="url(#${uid})"/>
+                ${motifSvg}
+                <rect x="10" y="14" width="102" height="22" rx="5" fill="${pal.acc}"/>
+                <text x="61" y="29" text-anchor="middle" fill="#071E24" font-size="9.5" font-weight="900" font-family="sans-serif">${escapeHtml(shortLine.toUpperCase())}</text>
+                <text x="62" y="140" text-anchor="middle" fill="${pal.acc}" font-size="8.5" font-weight="700" font-family="sans-serif">${escapeHtml(game?.code || "BOARD GAME")}</text>
+            </svg>`;
+        }
+
+        function renderMiniBoxCoverHTML(game) {
+            const baseSvg = createIllustratedBoxSVG(game);
+            const candidates = getCoverImageCandidates(game);
+            if (!candidates || candidates.length === 0) return baseSvg;
+
+            const firstSrc = candidates[0];
+            const candidatesAttr = escapeHtml(JSON.stringify(candidates));
+
+            return `
+                <div class="w-full h-full relative bg-ocean27-950 overflow-hidden">
+                    <div class="absolute inset-0 w-full h-full">${baseSvg}</div>
+                    <img
+                        src="${escapeHtml(firstSrc)}"
+                        data-candidates="${candidatesAttr}"
+                        data-idx="0"
+                        alt="${escapeHtml(game?.name || "Board Game Box")}"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        style="opacity: 0; transition: opacity 0.25s ease;"
+                        class="absolute inset-0 w-full h-full object-cover object-center z-10"
+                        onload="window.handleCoverImgLoad(this)"
+                        onerror="window.handleCoverImgError(this)"
+                    >
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // CUSTOM VIDEO URL RESOLVER & EMBEDDED PLAYER
+        // =====================================================================
+        function hasOwnCustomVideo(game) {
+            if (!game || !game.videoUrl) return false;
+            const v = String(game.videoUrl).trim();
+            return v.length > 0 && !v.includes("youtube.com/results");
+        }
+
+        function resolveEffectiveVideoUrl(game) {
+            if (hasOwnCustomVideo(game)) return String(game.videoUrl).trim();
+            const q = encodeURIComponent(`สอนเล่น บอร์ดเกม ${game?.name || ""}`);
+            return `https://www.youtube.com/results?search_query=${q}`;
+        }
+
+        function parseEmbedMediaInfo(url) {
+            if (!url || typeof url !== "string") return null;
+            const trimmed = url.trim();
+            if (!trimmed || trimmed.includes("youtube.com/results")) return null;
+
+            const ytMatch = trimmed.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            if (ytMatch && ytMatch[1]) {
+                return {
+                    type: "iframe",
+                    src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0&playsinline=1`,
+                    provider: "YouTube"
+                };
+            }
+
+            const driveMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+                               trimmed.match(/drive\.google\.com\/(?:open|uc)\?.*id=([a-zA-Z0-9_-]+)/);
+            if (driveMatch && driveMatch[1]) {
+                return {
+                    type: "iframe",
+                    src: `https://drive.google.com/file/d/${driveMatch[1]}/preview`,
+                    provider: "Google Drive"
+                };
+            }
+
+            if (trimmed.includes("canva.com/design/")) {
+                const base = trimmed.split("?")[0].replace(/\/(view|edit|watch)$/, "");
+                return { type: "iframe", src: `${base}/watch?embed`, provider: "Canva" };
+            }
+
+            const vimeoMatch = trimmed.match(/vimeo\.com\/(\d+)/);
+            if (vimeoMatch && vimeoMatch[1]) {
+                return { type: "iframe", src: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`, provider: "Vimeo" };
+            }
+
+            if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(trimmed)) {
+                return { type: "video", src: trimmed, provider: "Video" };
+            }
+
+            return null;
+        }
+
+        // =====================================================================
+        // GOOGLE SHEETS LIVE SYNC (SHEET: รายการบอร์ดเกม)
+        // =====================================================================
+        function findColumnIndex(headers, patterns, fallbackIdx) {
+            if (Array.isArray(headers) && headers.length > 0) {
+                for (let i = 0; i < headers.length; i++) {
+                    const h = String(headers[i] || "").trim().toLowerCase();
+                    if (patterns.some(p => h.includes(p))) return i;
+                }
+            }
+            return fallbackIdx;
+        }
+
+        function detectVideoInExtraColumns(cols, manualUrl) {
+            for (let i = 7; i < cols.length; i++) {
+                const val = String(cols[i] || "").trim();
+                if (!val.startsWith("http") || val === manualUrl) continue;
+                if (/(youtu\.be|youtube\.com|drive\.google\.com|canva\.com|vimeo\.com|tiktok\.com|facebook\.com|\.mp4)/i.test(val)) {
+                    return val;
+                }
+            }
+            return "";
+        }
+
+        function mergeRowsFromSheet(dataRows, headerRow = [], silent = true) {
+            if (!Array.isArray(dataRows) || dataRows.length === 0) return 0;
+
+            let effectiveHeaders = headerRow;
+            let effectiveRows = dataRows;
+            if (effectiveHeaders.every(h => !String(h || "").trim()) && dataRows.length > 1) {
+                const firstCell = String(dataRows[0][0] || "").trim();
+                const secondCell = String(dataRows[0][1] || "").trim();
+                if (firstCell.includes("รหัส") || secondCell.includes("ชื่อ")) {
+                    effectiveHeaders = dataRows[0];
+                    effectiveRows = dataRows.slice(1);
+                }
+            }
+
+            const idxCode = findColumnIndex(effectiveHeaders, ["รหัส", "code", "id"], 0);
+            const idxName = findColumnIndex(effectiveHeaders, ["ชื่อ", "บอร์ดเกม", "game", "name"], 1);
+            const idxPlayers = findColumnIndex(effectiveHeaders, ["จำนวน", "ผู้เล่น", "player"], 2);
+            const idxTime = findColumnIndex(effectiveHeaders, ["เวลา", "time"], 3);
+            const idxDiff = findColumnIndex(effectiveHeaders, ["ความยาก", "ระดับ", "difficulty"], 4);
+            const idxSkills = findColumnIndex(effectiveHeaders, ["ทักษะ", "skill"], 5);
+            const idxManual = findColumnIndex(effectiveHeaders, ["คู่มือ", "infographic", "manual", "กติกา", "sites.google"], 6);
+            const idxStatus = findColumnIndex(effectiveHeaders, ["สถานะ", "status"], 7);
+            const idxCover = findColumnIndex(effectiveHeaders, ["ปก", "รูป", "cover", "image", "box"], -1);
+            const idxVideo = findColumnIndex(effectiveHeaders, ["คลิป", "วิดีโอ", "วีดีโอ", "สอนเล่น", "video", "youtube", "drive"], 9);
+
+            const existingByCode = new Map();
+            games.forEach(g => existingByCode.set((g.code || "").trim(), g));
+
+            const mergedList = [];
+            let count = 0;
+
+            effectiveRows.forEach((cols, i) => {
+                if (!cols || cols.length < 2) return;
+                const code = (cols[idxCode] || `BG-${String(i + 1).padStart(3, "0")}`).trim();
+                const name = (cols[idxName] || "").trim();
+                if (!name) return;
+                if (code === "รหัสเกม" || name === "ชื่อบอร์ดเกม") return;
+
+                const prev = existingByCode.get(code);
+                const sheetManual = (cols[idxManual] || "").trim();
+                const sheetCover = idxCover >= 0 ? (cols[idxCover] || "").trim() : "";
+                const rawSheetVideo = idxVideo >= 0 ? (cols[idxVideo] || "").trim() : "";
+                const sheetVideo = rawSheetVideo.startsWith("http")
+                    ? rawSheetVideo
+                    : detectVideoInExtraColumns(cols, sheetManual);
+
+                const gameObj = {
+                    code,
+                    name,
+                    hook: prev?.hook || `เปิดคู่มือและคลิปสอนเล่นสำหรับ ${name}`,
+                    players: (cols[idxPlayers] || prev?.players || "2-4 คน").trim(),
+                    time: (cols[idxTime] || prev?.time || "30 นาที").trim(),
+                    difficulty: (cols[idxDiff] || prev?.difficulty || "ง่าย").trim(),
+                    skills: (cols[idxSkills] || prev?.skills || "").trim(),
+                    manualUrl: sheetManual || prev?.manualUrl || "#",
+                    videoUrl: sheetVideo || prev?.videoUrl || "",
+                    coverUrl: sheetCover || prev?.coverUrl || "",
+                    status: (cols[idxStatus] || prev?.status || "พร้อมใช้งาน").trim(),
+                    brainStat: prev?.brainStat || 78,
+                    partyStat: prev?.partyStat || 82,
+                    views: prev ? (Number(prev.views) || 0) : 0
+                };
+
+                mergedList.push(gameObj);
+                count++;
+            });
+
+            if (count > 0) {
+                games = mergeGameLists(games, mergedList);
+                saveToLocalCache();
+                renderGames();
+                if (!silent) {
+                    showToast(`ซิงค์ข้อมูลจากชีต "${DEFAULT_SHEET_TAB}" สำเร็จ ${count} เกม`);
+                }
+            }
+            return count;
+        }
+
+        function handleGoogleSheetJsonpResponse(resp) {
+            try {
+                if (!resp || !resp.table || !Array.isArray(resp.table.rows)) return;
+                const colsMeta = resp.table.cols || [];
+                const headerRow = colsMeta.map(c => c.label || "");
+                const rows = resp.table.rows.map(r =>
+                    (r.c || []).map(cell => (cell && cell.v !== null && cell.v !== undefined ? String(cell.v) : ""))
+                );
+                mergeRowsFromSheet(rows, headerRow, true);
+            } catch (e) {
+                console.warn("Google Sheet parse error:", e);
+            }
+        }
+
+        window.syncGoogleSheetLive = function() {
+            const cbName = "playdeckSheetCb_" + Date.now();
+            window[cbName] = function(data) {
+                handleGoogleSheetJsonpResponse(data);
+                delete window[cbName];
+            };
+
+            const script = document.createElement("script");
+            script.src = `https://docs.google.com/spreadsheets/d/${DEFAULT_SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(DEFAULT_SHEET_TAB)}&tqx=responseHandler:${cbName}`;
+            script.async = true;
+            script.onerror = function() {
+                delete window[cbName];
+            };
+            document.body.appendChild(script);
+            setTimeout(() => { if (script.parentNode) script.parentNode.removeChild(script); }, 8000);
+        };
+
+        // =====================================================================
+        // FILTERS, PLAYER MATCHMAKER, RANDOM PICKER & RENDERING
+        // =====================================================================
+        function updateMobileFilterBadge() {
+            const badge = document.getElementById("mobileFilterBadge");
+            if (!badge) return;
+            let count = 0;
+            if (activeFilter !== "all") count++;
+            if (selectedPlayerFilter > 0) count++;
+            if (activeSort !== "code") count++;
+            if (count > 0) {
+                badge.textContent = String(count);
+                badge.classList.remove("hidden");
+            } else {
+                badge.classList.add("hidden");
+            }
+        }
+
+        window.toggleMobileFilters = function() {
+            const drawer = document.getElementById("mobileFilterDrawer");
+            if (!drawer) return;
+            drawer.classList.toggle("hidden");
+        };
+
+        function getTopViewCount() {
+            return Math.max(0, ...games.map(g => Number(g.views) || 0));
+        }
+
+        function matchesPlayerCount(playersStr, targetCount) {
+            if (!targetCount) return true;
+            const nums = (playersStr || "").match(/\d+/g)?.map(Number) || [];
+            if (nums.length === 0) return true;
+            const minP = nums[0];
+            const maxP = nums.length > 1 ? nums[1] : minP;
+            if (targetCount === 7) return maxP >= 7;
+            if (targetCount === 5) return (minP <= 6 && maxP >= 5);
+            if (targetCount === 3) return (minP <= 4 && maxP >= 3);
+            return targetCount >= minP && targetCount <= maxP;
+        }
+
+        window.setFilter = function(filterKey) {
+            activeFilter = filterKey;
+            document.querySelectorAll(".nav-pill").forEach(btn => {
+                const isActive = btn.getAttribute("data-filter") === filterKey;
+                btn.className = isActive
+                    ? "nav-pill shrink-0 w-auto md:w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition bg-aqua27/20 text-white border border-aqua27/50 shadow-sm"
+                    : "nav-pill shrink-0 w-auto md:w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition text-slate-300/80 hover:text-white hover:bg-ocean27-800/70 border border-transparent";
+            });
+            document.querySelectorAll(".mnav-pill").forEach(btn => {
+                const isActive = btn.getAttribute("data-mfilter") === filterKey;
+                btn.className = isActive
+                    ? "mnav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-aqua27 text-aqua27-ink font-bold transition"
+                    : "mnav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ocean27-850 text-slate-200 border border-aqua27/20 transition";
+            });
+            document.getElementById("activeCategoryLabel").textContent = CATEGORY_TITLES[filterKey] || "รายการบอร์ดเกม";
+            updateMobileFilterBadge();
+            renderGames();
+        };
+
+        window.setPlayerCount = function(count) {
+            selectedPlayerFilter = count;
+            document.querySelectorAll(".pcount-btn").forEach(btn => {
+                const val = Number(btn.getAttribute("data-pcount"));
+                const active = val === count;
+                btn.className = active
+                    ? "pcount-btn shrink-0 px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-gamer font-bold bg-aqua27 text-aqua27-ink shadow-sm transition"
+                    : "pcount-btn shrink-0 px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-gamer font-semibold bg-ocean27-850 text-slate-200 border border-aqua27/20 hover:border-aqua27/60 transition";
+            });
+            updateMobileFilterBadge();
+            renderGames();
+        };
+
+        window.setSort = function(sortType) {
+            activeSort = sortType;
+            const deskCode = document.getElementById("sort-code");
+            const deskViews = document.getElementById("sort-views");
+            const mobCode = document.getElementById("msort-code");
+            const mobViews = document.getElementById("msort-views");
+
+            if (deskCode) deskCode.className = sortType === "code"
+                ? "px-3 py-1.5 rounded-lg bg-aqua27 text-aqua27-ink font-bold transition"
+                : "px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition";
+            if (deskViews) deskViews.className = sortType === "views"
+                ? "px-3 py-1.5 rounded-lg bg-aqua27 text-aqua27-ink font-bold transition flex items-center gap-1"
+                : "px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1";
+            if (mobCode) mobCode.className = sortType === "code"
+                ? "px-2.5 py-1 rounded-md bg-aqua27 text-aqua27-ink font-bold transition"
+                : "px-2.5 py-1 rounded-md text-slate-300 transition";
+            if (mobViews) mobViews.className = sortType === "views"
+                ? "px-2.5 py-1 rounded-md bg-aqua27 text-aqua27-ink font-bold transition flex items-center gap-1"
+                : "px-2.5 py-1 rounded-md text-slate-300 transition flex items-center gap-1";
+
+            updateMobileFilterBadge();
+            renderGames();
+        };
+
+        window.clearSearch = function() {
+            document.getElementById("searchInput").value = "";
+            document.getElementById("clearSearchBtn").classList.add("hidden");
+            renderGames();
+        };
+
+        window.resetFilters = function() {
+            window.clearSearch();
+            window.setPlayerCount(0);
+            window.setFilter("all");
+        };
+
+        window.pickRandomGame = function() {
+            const pool = games.map((g, idx) => ({ g, idx })).filter(({ g }) =>
+                matchesPlayerCount(g.players, selectedPlayerFilter)
+            );
+            const candidates = pool.length > 0 ? pool : games.map((g, idx) => ({ g, idx }));
+            if (candidates.length === 0) return;
+
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            showToast(`สุ่มได้: ${chosen.g.name} (${chosen.g.players})`);
+            window.selectGameFromMenu(chosen.idx);
+        };
+
+        function getFilteredGames() {
+            const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+            const clearBtn = document.getElementById("clearSearchBtn");
+            if (clearBtn) clearBtn.classList.toggle("hidden", q.length === 0);
+
+            const topViews = getTopViewCount();
+
+            let list = games.map((game, originalIndex) => ({ game, originalIndex }));
+
+            if (q) {
+                list = list.filter(({ game }) =>
+                    (game.name || "").toLowerCase().includes(q) ||
+                    (game.code || "").toLowerCase().includes(q) ||
+                    (game.skills || "").toLowerCase().includes(q) ||
+                    (game.hook || "").toLowerCase().includes(q)
+                );
+            }
+
+            if (selectedPlayerFilter > 0) {
+                list = list.filter(({ game }) => matchesPlayerCount(game.players, selectedPlayerFilter));
+            }
+
+            if (activeFilter === "popular") {
+                list = list.filter(({ game }) => (Number(game.views) || 0) > 0 && (Number(game.views) || 0) >= Math.max(1, topViews * 0.5));
+            } else if (activeFilter === "easy") {
+                list = list.filter(({ game }) => (game.difficulty || "").includes("ง่าย"));
+            } else if (activeFilter === "medium") {
+                list = list.filter(({ game }) => (game.difficulty || "").includes("ปานกลาง") || (game.skills || "").includes("กลยุทธ์") || (game.skills || "").includes("วางแผน"));
+            } else if (activeFilter === "quick") {
+                list = list.filter(({ game }) => {
+                    const nums = (game.time || "").match(/\d+/g)?.map(Number) || [];
+                    return nums.length > 0 && Math.min(...nums) <= 25;
+                });
+            } else if (activeFilter === "ready") {
+                list = list.filter(({ game }) => game.status === "พร้อมใช้งาน");
+            }
+
+            if (activeSort === "views") {
+                list.sort((a, b) => (Number(b.game.views) || 0) - (Number(a.game.views) || 0));
+            } else {
+                list.sort((a, b) => (a.game.code || "").localeCompare(b.game.code || ""));
+            }
+
+            return list;
+        }
+
+        function updateViewCounters() {
+            const total = games.reduce((sum, g) => sum + (Number(g.views) || 0), 0);
+            const sidebarEl = document.getElementById("sidebarTotalViews");
+            const mobileEl = document.getElementById("mobileTotalViews");
+            const countAllEl = document.getElementById("count-all");
+            if (sidebarEl) sidebarEl.textContent = total.toLocaleString();
+            if (mobileEl) mobileEl.textContent = total.toLocaleString();
+            if (countAllEl) countAllEl.textContent = games.length;
+        }
+
+        function renderGames() {
+            updateViewCounters();
+            const filtered = getFilteredGames();
+            const grid = document.getElementById("gamesGrid");
+            const emptyState = document.getElementById("emptyState");
+            const badge = document.getElementById("gameCountBadge");
+
+            if (badge) badge.textContent = `${filtered.length} เกม`;
+            grid.innerHTML = "";
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            const topViews = getTopViewCount();
+
+            filtered.forEach(({ game, originalIndex }) => {
+                const views = Number(game.views) || 0;
+                const isTopPick = views > 0 && views === topViews;
+                const isReady = game.status === "พร้อมใช้งาน";
+                const brain = game.brainStat || 78;
+                const party = game.partyStat || 82;
+
+                const card = document.createElement("div");
+                card.onclick = () => window.selectGameFromMenu(originalIndex);
+                card.className = "game-card cursor-pointer rounded-2xl border p-3 md:p-4 flex flex-col justify-between";
+
+                card.innerHTML = `
+                    <div>
+                        <!-- Top Row: 3D Mini Box Cover + Code, Status & Title -->
+                        <div class="flex items-start gap-3 md:gap-3.5">
+                            <div class="mini-box-cover w-14 h-[74px] md:w-[70px] md:h-[92px] shrink-0 border border-aqua27/35">
+                                ${renderMiniBoxCoverHTML(game)}
+                            </div>
+
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="px-2 py-0.5 rounded-md bg-aqua27/15 text-aqua27-light border border-aqua27/30 font-gamer font-bold text-[10px] md:text-[11px]">
+                                            ${escapeHtml(game.code)}
+                                        </span>
+                                        ${isTopPick ? `
+                                            <span class="px-1.5 md:px-2 py-0.5 rounded-md bg-coral27 text-white font-gamer font-bold text-[9px] md:text-[10px] tracking-wide">
+                                                TOP PICK
+                                            </span>
+                                        ` : ""}
+                                    </div>
+
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] md:text-[11px] font-gamer font-bold shrink-0 ${
+                                        isReady
+                                            ? "bg-meadow27/15 text-meadow27 border border-meadow27/35"
+                                            : "bg-amber-500/15 text-amber-300 border border-amber-500/35"
+                                    }">
+                                        ${escapeHtml(game.status)}
+                                    </span>
+                                </div>
+
+                                <h3 class="font-gamer font-bold text-sm md:text-[17px] text-white leading-snug mt-1 md:mt-1.5 line-clamp-1">
+                                    ${escapeHtml(game.name)}
+                                </h3>
+                                <p class="hidden md:line-clamp-2 text-xs text-slate-300/80 mt-1 leading-relaxed">
+                                    ${escapeHtml(game.hook || "")}
+                                </p>
+
+                                <!-- Mobile Compact Meta Row (Players, Time, Views) -->
+                                <div class="flex md:hidden items-center justify-between gap-1.5 mt-2 text-[11px]">
+                                    <div class="flex items-center gap-1.5 text-slate-300 truncate">
+                                        <span><i class="fa-solid fa-users text-aqua27 mr-1"></i>${escapeHtml(game.players)}</span>
+                                        <span class="text-slate-600">•</span>
+                                        <span><i class="fa-solid fa-clock text-meadow27 mr-1"></i>${escapeHtml(game.time)}</span>
+                                    </div>
+                                    <span class="text-aqua27-light font-gamer font-bold shrink-0">
+                                        <i class="fa-solid fa-eye text-aqua27 mr-1"></i>${views.toLocaleString()}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stat Bars (Desktop/iPad Only) -->
+                        <div class="hidden md:grid mt-3.5 grid-cols-2 gap-2.5 bg-ocean27-950/75 p-2.5 rounded-xl border border-aqua27/15">
+                            <div>
+                                <div class="flex justify-between text-[10px] font-gamer font-bold text-aqua27-light mb-1">
+                                    <span><i class="fa-solid fa-brain mr-1"></i>กลยุทธ์</span>
+                                    <span>${brain}%</span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-ocean27-800 overflow-hidden">
+                                    <div class="h-full rounded-full bg-aqua27" style="width:${brain}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] font-gamer font-bold text-coral27-light mb-1">
+                                    <span><i class="fa-solid fa-bolt mr-1"></i>ความมันส์</span>
+                                    <span>${party}%</span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-ocean27-800 overflow-hidden">
+                                    <div class="h-full rounded-full bg-coral27" style="width:${party}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Players & Time Pills (Desktop/iPad Only) -->
+                        <div class="hidden md:flex mt-3 flex-wrap items-center gap-1.5 text-xs">
+                            <span class="px-2.5 py-1 rounded-lg bg-ocean27-950 text-slate-200 border border-aqua27/15 font-medium">
+                                <i class="fa-solid fa-users text-aqua27 mr-1"></i>${escapeHtml(game.players)}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-ocean27-950 text-slate-200 border border-aqua27/15 font-medium">
+                                <i class="fa-solid fa-clock text-meadow27 mr-1"></i>${escapeHtml(game.time)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Action Hint & View Counter (Desktop/iPad Only) -->
+                    <div class="hidden md:flex mt-3.5 pt-2.5 border-t border-aqua27/15 items-center justify-between text-xs">
+                        <span class="font-gamer font-bold text-aqua27 flex items-center gap-1.5">
+                            <span>คู่มือ &amp; คลิปสอนเล่น</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-ocean27-950 border border-aqua27/25 text-aqua27-light font-gamer font-bold">
+                            <i class="fa-solid fa-eye text-aqua27 mr-1"></i>${views.toLocaleString()}
+                        </span>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+        window.renderGames = renderGames;
+
+        // =====================================================================
+        // TAP GAME -> NON-BLOCKING VIEW COUNT & OPEN DETAIL MODAL
+        // =====================================================================
+        function isMobileBrowser() {
+            return window.innerWidth < 768 || /Android|iPhone|iPod|Line|FBAN|FBAV/i.test(navigator.userAgent || "");
+        }
+
+        function applyLinkTargetForDevice(anchorEl, url) {
+            if (!anchorEl) return;
+            anchorEl.href = url || "#";
+            if (isMobileBrowser()) {
+                // Mobile: Open directly in same window to prevent LINE/Safari popup blocking
+                anchorEl.removeAttribute("target");
+                anchorEl.removeAttribute("rel");
+            } else {
+                // PC / Mac: Open in new tab
+                anchorEl.setAttribute("target", "_blank");
+                anchorEl.setAttribute("rel", "noopener noreferrer");
+            }
+        }
+
+        window.trackOutboundClick = function(actionType) {
+            // Non-blocking background tracking (never calls preventDefault)
+            try {
+                if (currentSelectedIndex === null || !games[currentSelectedIndex]) return;
+                const game = games[currentSelectedIndex];
+                saveToLocalCache();
+                setTimeout(() => {
+                    persistGameData(game).catch(() => {});
+                }, 0);
+            } catch (e) {}
+        };
+
+        window.selectGameFromMenu = function(index) {
+            const game = games[index];
+            if (!game) return;
+
+            game.views = (Number(game.views) || 0) + 1;
+            saveToLocalCache();
+            setTimeout(() => {
+                persistGameData(game).catch(() => {});
+            }, 0);
+            renderGames();
+
+            openDetailModal(index);
+        };
+
+        function hideInlineVideo() {
+            const box = document.getElementById("inlineVideoBox");
+            const iframe = document.getElementById("inlineVideoIframe");
+            const vid = document.getElementById("inlineHtml5Video");
+            const label = document.getElementById("toggleInlineVideoText");
+
+            if (box) box.classList.add("hidden");
+            if (iframe) {
+                iframe.src = "";
+                iframe.classList.remove("hidden");
+            }
+            if (vid) {
+                vid.pause();
+                vid.removeAttribute("src");
+                vid.classList.add("hidden");
+            }
+            if (label) label.textContent = "เล่นในหน้านี้";
+        }
+        window.hideInlineVideo = hideInlineVideo;
+
+        function refreshDetailVideoSection(game) {
+            hideInlineVideo();
+            const effectiveVideoUrl = resolveEffectiveVideoUrl(game);
+            const embedInfo = parseEmbedMediaInfo(effectiveVideoUrl);
+            const isLocalFile = window.location.protocol === "file:";
+            const canPlayInline = Boolean(embedInfo) && !(isLocalFile && embedInfo.provider === "YouTube");
+
+            const directBtn = document.getElementById("detailVideoDirectBtn");
+            const directText = document.getElementById("detailVideoDirectText");
+            const inlineBtn = document.getElementById("toggleInlineVideoBtn");
+            const inlineLabel = document.getElementById("toggleInlineVideoText");
+            const badge = document.getElementById("videoSourceBadge");
+            const desc = document.getElementById("videoHelperDesc");
+            const fallbackLink = document.getElementById("inlineFallbackLink");
+
+            // Primary video button is always a direct <a href="..."> link
+            applyLinkTargetForDevice(directBtn, effectiveVideoUrl);
+            applyLinkTargetForDevice(fallbackLink, effectiveVideoUrl);
+
+            if (directText) {
+                directText.textContent = "ดูคลิปสอนเล่น";
+            }
+
+            if (badge) {
+                badge.textContent = hasOwnCustomVideo(game)
+                    ? (embedInfo ? embedInfo.provider : "Our Clip")
+                    : "YouTube";
+            }
+
+            // Secondary button: Show "เล่นในหน้านี้" only when inline embed is supported
+            if (inlineBtn) {
+                inlineBtn.classList.toggle("hidden", !canPlayInline);
+                inlineBtn.classList.toggle("flex", canPlayInline);
+            }
+            if (inlineLabel) inlineLabel.textContent = "เล่นในหน้านี้";
+
+            if (desc) {
+                desc.textContent = canPlayInline
+                    ? "แตะดูคลิปสอนเล่นได้ทันทีบนมือถือ หรือกดเล่นในหน้านี้"
+                    : "แตะปุ่มด้านล่างเพื่อเปิดดูคลิปสอนการเล่นบน YouTube ได้ทันที";
+            }
+        }
+
+        window.toggleInlineVideo = function() {
+            if (currentSelectedIndex === null) return;
+            const game = games[currentSelectedIndex];
+            if (!game) return;
+
+            const box = document.getElementById("inlineVideoBox");
+            if (box && !box.classList.contains("hidden")) {
+                hideInlineVideo();
+                return;
+            }
+
+            const effectiveVideoUrl = resolveEffectiveVideoUrl(game);
+            const embedInfo = parseEmbedMediaInfo(effectiveVideoUrl);
+            if (!embedInfo) return;
+
+            const iframe = document.getElementById("inlineVideoIframe");
+            const vid = document.getElementById("inlineHtml5Video");
+            const label = document.getElementById("toggleInlineVideoText");
+
+            if (embedInfo.type === "video") {
+                iframe.classList.add("hidden");
+                vid.classList.remove("hidden");
+                vid.src = embedInfo.src;
+                vid.play().catch(() => {});
+            } else {
+                vid.classList.add("hidden");
+                iframe.classList.remove("hidden");
+                iframe.src = embedInfo.src;
+            }
+
+            box.classList.remove("hidden");
+            if (label) label.textContent = "ซ่อนคลิป";
+            setTimeout(() => {
+                box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }, 80);
+        };
+
+        function openDetailModal(index) {
+            currentSelectedIndex = index;
+            const game = games[index];
+            if (!game) return;
+
+            document.getElementById("detailCoverBox").innerHTML = renderMiniBoxCoverHTML(game);
+            document.getElementById("detailCode").textContent = game.code;
+            document.getElementById("detailTitle").textContent = game.name;
+            document.getElementById("detailHook").textContent = game.hook || "";
+            document.getElementById("detailViewsCount").textContent = (Number(game.views) || 0).toLocaleString();
+            document.getElementById("detailPlayers").textContent = game.players || "-";
+            document.getElementById("detailTime").textContent = game.time || "-";
+            document.getElementById("detailDifficulty").textContent = game.difficulty || "-";
+
+            updateStatusButtonUI(game.status);
+
+            // Skills Chips
+            const skillsBox = document.getElementById("detailSkills");
+            skillsBox.innerHTML = "";
+            const skillsArr = (game.skills || "").split(",").map(s => s.trim()).filter(Boolean);
+            skillsArr.forEach(sk => {
+                const chip = document.createElement("span");
+                chip.className = "px-3 py-1.5 rounded-xl bg-ocean27-850 border border-aqua27/25 text-aqua27-light text-xs font-medium";
+                chip.textContent = sk;
+                skillsBox.appendChild(chip);
+            });
+
+            // Manual URL & QR Code (Direct <a href> on Mobile, New Tab on PC/Mac)
+            const manualUrl = game.manualUrl || "#";
+            applyLinkTargetForDevice(document.getElementById("detailManualBtn"), manualUrl);
+            document.getElementById("detailQrImg").src = generateQrDataUrl(manualUrl, 260);
+            document.getElementById("detailUrlText").textContent = manualUrl;
+            document.getElementById("qrPreviewBox").classList.add("hidden");
+
+            // Refresh Video Card
+            refreshDetailVideoSection(game);
+
+            const modal = document.getElementById("detailModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        window.closeDetailModal = function() {
+            hideInlineVideo();
+            const modal = document.getElementById("detailModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        };
+
+        function updateStatusButtonUI(status) {
+            const btn = document.getElementById("detailStatusBtn");
+            if (status === "พร้อมใช้งาน") {
+                btn.textContent = "● พร้อมใช้งาน (แตะเพื่อสลับสถานะ)";
+                btn.className = "px-3 py-1 rounded-lg text-xs font-gamer font-bold bg-meadow27/20 text-meadow27 border border-meadow27/40 cursor-pointer";
+            } else {
+                btn.textContent = "● กำลังมีผู้เล่น (แตะเพื่อสลับสถานะ)";
+                btn.className = "px-3 py-1 rounded-lg text-xs font-gamer font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer";
+            }
+        }
+
+        window.toggleCurrentGameStatus = function() {
+            if (currentSelectedIndex === null) return;
+            const g = games[currentSelectedIndex];
+            g.status = g.status === "พร้อมใช้งาน" ? "กำลังมีผู้เล่น" : "พร้อมใช้งาน";
+            persistGameData(g);
+            updateStatusButtonUI(g.status);
+            renderGames();
+            showToast(`อัปเดตสถานะ "${g.name}" แล้ว`);
+        };
+
+        window.toggleQrPreview = function() {
+            document.getElementById("qrPreviewBox").classList.toggle("hidden");
+        };
+
+        // =====================================================================
+        // LEADERBOARD ANALYTICS MODAL
+        // =====================================================================
+        window.openStatsModal = function() {
+            const total = games.reduce((s, g) => s + (Number(g.views) || 0), 0);
+            document.getElementById("statsTotalViews").textContent = `${total.toLocaleString()} ครั้ง`;
+
+            const ranked = [...games].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+            const maxV = Math.max(1, Number(ranked[0]?.views) || 0);
+
+            document.getElementById("statsTopGame").textContent =
+                ranked[0] && Number(ranked[0].views) > 0
+                    ? `${ranked[0].name} (${ranked[0].views} ครั้ง)`
+                    : "รอผู้เล่นเปิดดูเกมแรก";
+
+            const listEl = document.getElementById("statsRankingList");
+            listEl.innerHTML = "";
+
+            ranked.forEach((g, idx) => {
+                const v = Number(g.views) || 0;
+                const pct = Math.round((v / maxV) * 100);
+                const barGradient = idx === 0 && v > 0
+                    ? "bg-gradient-to-r from-coral27 to-amber-400"
+                    : "bg-gradient-to-r from-aqua27 to-meadow27";
+
+                const row = document.createElement("div");
+                row.className = "p-3.5 rounded-2xl bg-ocean27-950 border border-aqua27/20 flex items-center gap-3.5";
+                row.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg ${idx === 0 && v > 0 ? 'bg-coral27 text-white' : 'bg-ocean27-800 text-aqua27'} flex items-center justify-center text-xs font-gamer font-bold shrink-0">
+                        #${idx + 1}
+                    </span>
+                    <div class="mini-box-cover w-11 h-14 shrink-0 border border-aqua27/35">
+                        ${renderMiniBoxCoverHTML(g)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between text-xs font-gamer font-bold mb-1.5 gap-2">
+                            <div class="truncate">
+                                <span class="text-white">${escapeHtml(g.name)}</span>
+                                <span class="text-aqua27/60 font-normal ml-1">(${escapeHtml(g.code)})</span>
+                            </div>
+                            <span class="text-aqua27 shrink-0">${v.toLocaleString()} ครั้ง</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-ocean27-800 overflow-hidden">
+                            <div class="${barGradient} h-full rounded-full transition-all duration-300" style="width: ${v === 0 ? 0 : Math.max(4, pct)}%"></div>
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+
+            const modal = document.getElementById("statsModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        };
+
+        window.closeStatsModal = function() {
+            const modal = document.getElementById("statsModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        };
+
+        window.resetAllViews = function() {
+            requireAdminPin("ยืนยันรหัส 4 หลักเพื่อรีเซ็ตสถิติยอดดูเป็น 0", () => {
+                games.forEach(g => {
+                    g.views = 0;
+                    persistGameData(g);
+                });
+                renderGames();
+                window.openStatsModal();
+                showToast("รีเซ็ตยอดกดดูทั้งหมดเป็น 0 แล้ว");
+            });
+        };
+
+        // =====================================================================
+        // ADD / EDIT / CSV IMPORT (PROTECTED BY ADMIN PIN)
+        // =====================================================================
+        function openManageModalInternal(editIdx = -1) {
+            document.getElementById("editIndex").value = editIdx;
+            const deleteBtn = document.getElementById("deleteGameBtn");
+
+            if (editIdx >= 0 && games[editIdx]) {
+                const g = games[editIdx];
+                document.getElementById("formCode").value = g.code;
+                document.getElementById("formName").value = g.name;
+                document.getElementById("formCoverUrl").value = g.coverUrl || "";
+                document.getElementById("formHook").value = g.hook || "";
+                document.getElementById("formPlayers").value = g.players;
+                document.getElementById("formTime").value = g.time;
+                document.getElementById("formDifficulty").value = g.difficulty;
+                document.getElementById("formStatus").value = g.status;
+                document.getElementById("formSkills").value = g.skills;
+                document.getElementById("formManualUrl").value = g.manualUrl;
+                document.getElementById("formVideoUrl").value = hasOwnCustomVideo(g) ? g.videoUrl : "";
+                deleteBtn.classList.remove("hidden");
+            } else {
+                const nextNum = String(games.length + 1).padStart(3, "0");
+                document.getElementById("gameForm").reset();
+                document.getElementById("formCode").value = `BG-${nextNum}`;
+                deleteBtn.classList.add("hidden");
+            }
+
+            const modal = document.getElementById("manageModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        window.openManageModal = function(editIdx = -1) {
+            requireAdminPin("ใส่รหัส 4 หลักเพื่อเพิ่มหรือแก้ไขข้อมูลเกม", () => {
+                openManageModalInternal(editIdx);
+            });
+        };
+
+        window.closeManageModal = function() {
+            const modal = document.getElementById("manageModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        };
+
+        window.editCurrentGame = function() {
+            const idx = currentSelectedIndex;
+            requireAdminPin("ใส่รหัส 4 หลักเพื่อแก้ไขข้อมูลเกมนี้", () => {
+                window.closeDetailModal();
+                openManageModalInternal(idx);
+            });
+        };
+
+        window.saveGameForm = function(e) {
+            e.preventDefault();
+            const editIdx = parseInt(document.getElementById("editIndex").value, 10);
+            const prev = (editIdx >= 0 && games[editIdx]) ? games[editIdx] : null;
+
+            const entry = {
+                code: document.getElementById("formCode").value.trim(),
+                name: document.getElementById("formName").value.trim(),
+                coverUrl: document.getElementById("formCoverUrl").value.trim(),
+                hook: document.getElementById("formHook").value.trim(),
+                players: document.getElementById("formPlayers").value.trim() || "2-4 คน",
+                time: document.getElementById("formTime").value.trim() || "30 นาที",
+                difficulty: document.getElementById("formDifficulty").value.trim() || "ง่าย",
+                status: document.getElementById("formStatus").value,
+                skills: document.getElementById("formSkills").value.trim(),
+                manualUrl: document.getElementById("formManualUrl").value.trim(),
+                videoUrl: document.getElementById("formVideoUrl").value.trim(),
+                brainStat: prev?.brainStat || 75,
+                partyStat: prev?.partyStat || 85,
+                views: prev ? (Number(prev.views) || 0) : 0
+            };
+
+            if (editIdx >= 0 && games[editIdx]) {
+                games[editIdx] = entry;
+            } else {
+                games.push(entry);
+            }
+
+            persistGameData(entry);
+            window.closeManageModal();
+            renderGames();
+            showToast(`บันทึกข้อมูล "${entry.name}" เรียบร้อย`);
+        };
+
+        window.deleteCurrentGame = function() {
+            const editIdx = parseInt(document.getElementById("editIndex").value, 10);
+            if (editIdx >= 0 && games[editIdx]) {
+                const removed = games.splice(editIdx, 1)[0];
+                const deleted = getDeletedCodes();
+                if (!deleted.includes(removed.code)) {
+                    deleted.push(removed.code);
+                    saveDeletedCodes(deleted);
+                }
+                removeGameData(removed.code);
+                window.closeManageModal();
+                renderGames();
+                showToast(`ลบ "${removed.name}" ออกจากรายการแล้ว`);
+            }
+        };
+
+        window.restoreDefaultGames = function() {
+            requireAdminPin("ใส่รหัส 4 หลักเพื่อกู้คืนเกมเริ่มต้นทั้งหมด", () => {
+                saveDeletedCodes([]);
+                games = mergeGameLists(DEFAULT_GAMES, games);
+                games.forEach(g => persistGameData(g));
+                saveToLocalCache();
+                window.resetFilters();
+                showToast("กู้คืนรายการบอร์ดเกมทั้งหมดเรียบร้อยแล้ว");
+            });
+        };
+
+        window.openImportModal = function() {
+            requireAdminPin("ใส่รหัส 4 หลักเพื่อนำเข้าไฟล์ CSV", () => {
+                document.getElementById("importModal").classList.remove("hidden");
+                document.getElementById("importModal").classList.add("flex");
+            });
+        };
+
+        window.closeImportModal = function() {
+            document.getElementById("importModal").classList.add("hidden");
+            document.getElementById("importModal").classList.remove("flex");
+        };
+
+        // =====================================================================
+        // HUB QR CODE GENERATOR & PRINTABLE STANDEE PNG DOWNLOADER
+        // =====================================================================
+        const HUB_URL_STORAGE_KEY = "playlist_hub_public_url_v1";
+        let isHubQrUrlUnlocked = false;
+
+        function setHubQrUrlLockedState(locked) {
+            isHubQrUrlUnlocked = !locked;
+            const input = document.getElementById("hubQrUrlInput");
+            const btn = document.getElementById("hubQrUnlockBtn");
+            const notice = document.getElementById("hubQrUrlNotice");
+
+            if (input) {
+                input.readOnly = locked;
+                input.classList.toggle("cursor-default", locked);
+                input.classList.toggle("opacity-85", locked);
+                input.classList.toggle("ring-1", !locked);
+                input.classList.toggle("ring-aqua27", !locked);
+            }
+
+            if (btn) {
+                btn.innerHTML = locked
+                    ? `<i class="fa-solid fa-lock text-[10px]"></i><span>ปลดล็อกแก้ไข (ผู้ดูแล)</span>`
+                    : `<i class="fa-solid fa-lock-open text-[10px]"></i><span>ล็อกและบันทึกลิงก์</span>`;
+            }
+
+            if (notice) {
+                notice.classList.toggle("hidden", locked);
+            }
+        }
+
+        window.toggleHubQrUrlLock = function() {
+            if (!isHubQrUrlUnlocked) {
+                requireAdminPin("ใส่รหัส 4 หลักเพื่อแก้ไขลิงก์เว็บไซต์หน้าเมนูหลัก", () => {
+                    setHubQrUrlLockedState(false);
+                    const input = document.getElementById("hubQrUrlInput");
+                    if (input) {
+                        input.focus();
+                        input.select();
+                    }
+                });
+            } else {
+                window.updateHubQrPreview(true);
+                setHubQrUrlLockedState(true);
+                showToast("ล็อกและบันทึกลิงก์หน้าเมนูหลักแล้ว");
+            }
+        };
+
+        function generateQrDataUrl(text, sizePx = 480) {
+            const payload = String(text || "https://playlist-boardgame.netlify.app").trim();
+            if (typeof window.qrcode === "function") {
+                try {
+                    const qr = window.qrcode(0, "M");
+                    qr.addData(payload);
+                    qr.make();
+                    const moduleCount = qr.getModuleCount();
+                    const quietZone = 2;
+                    const totalCells = moduleCount + quietZone * 2;
+                    const cellSize = Math.max(4, Math.floor(sizePx / totalCells));
+                    const actualSize = totalCells * cellSize;
+
+                    const canvas = document.createElement("canvas");
+                    canvas.width = actualSize;
+                    canvas.height = actualSize;
+                    const ctx = canvas.getContext("2d");
+
+                    ctx.fillStyle = "#FFFFFF";
+                    ctx.fillRect(0, 0, actualSize, actualSize);
+
+                    ctx.fillStyle = "#071E24";
+                    for (let r = 0; r < moduleCount; r++) {
+                        for (let c = 0; c < moduleCount; c++) {
+                            if (qr.isDark(r, c)) {
+                                ctx.fillRect((c + quietZone) * cellSize, (r + quietZone) * cellSize, cellSize, cellSize);
+                            }
+                        }
+                    }
+                    return canvas.toDataURL("image/png");
+                } catch (err) {
+                    console.warn("Local QR render fallback:", err);
+                }
+            }
+            return `https://api.qrserver.com/v1/create-qr-code/?size=${sizePx}x${sizePx}&margin=12&data=${encodeURIComponent(payload)}`;
+        }
+
+        function detectDefaultHubUrl() {
+            try {
+                const saved = localStorage.getItem(HUB_URL_STORAGE_KEY);
+                if (saved && saved.trim().startsWith("http")) return saved.trim();
+            } catch (e) {}
+
+            const proto = window.location.protocol;
+            const href = window.location.href;
+            const isSandbox = href.includes("googleusercontent.com") || href.startsWith("blob:") || href.startsWith("about:");
+            if ((proto === "https:" || proto === "http:") && !isSandbox) {
+                return href;
+            }
+            return "";
+        }
+
+        window.openHubQrModal = function() {
+            const input = document.getElementById("hubQrUrlInput");
+            if (!input) return;
+            const detected = detectDefaultHubUrl();
+            if (!input.value.trim()) {
+                input.value = detected || "https://playlist-boardgame.netlify.app";
+            }
+            setHubQrUrlLockedState(true);
+            window.updateHubQrPreview(true);
+
+            const modal = document.getElementById("hubQrModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        };
+
+        window.closeHubQrModal = function() {
+            setHubQrUrlLockedState(true);
+            const modal = document.getElementById("hubQrModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        };
+
+        window.updateHubQrPreview = function(force = false) {
+            if (!force && !isHubQrUrlUnlocked) return;
+            const input = document.getElementById("hubQrUrlInput");
+            if (!input) return;
+            const rawVal = (input.value || "").trim();
+            const targetUrl = rawVal || "https://playlist-boardgame.netlify.app";
+
+            try {
+                if (rawVal && rawVal !== "https://playlist-boardgame.netlify.app") {
+                    localStorage.setItem(HUB_URL_STORAGE_KEY, rawVal);
+                }
+            } catch (e) {}
+
+            const qrDataUrl = generateQrDataUrl(targetUrl, 520);
+            document.getElementById("hubQrImage").src = qrDataUrl;
+            document.getElementById("hubQrDisplayUrl").textContent = targetUrl;
+            document.getElementById("hubQrRawDownloadBtn").href = qrDataUrl;
+        };
+
+        window.copyHubUrl = function() {
+            const input = document.getElementById("hubQrUrlInput");
+            if (!input || !input.value.trim()) return;
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand("copy");
+                showToast("คัดลอกลิงก์หน้าเมนู PLAYLIST แล้ว");
+            } catch (err) {
+                showToast("กรุณาคัดลอกลิงก์จากช่องข้อความ");
+            }
+        };
+
+        window.downloadHubQrStandee = function() {
+            const targetUrl = (document.getElementById("hubQrUrlInput").value || "").trim() || "https://playlist-boardgame.netlify.app";
+            const qrSrc = generateQrDataUrl(targetUrl, 600);
+
+            const qrImg = new Image();
+            if (!qrSrc.startsWith("data:")) {
+                qrImg.crossOrigin = "anonymous";
+            }
+            qrImg.onload = function() {
+                const canvas = document.createElement("canvas");
+                canvas.width = 800;
+                canvas.height = 1060;
+                const ctx = canvas.getContext("2d");
+
+                // Background Gradient (Deep Ocean)
+                const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                bgGrad.addColorStop(0, "#153540");
+                bgGrad.addColorStop(1, "#08171C");
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Top Accent Strip
+                const topBar = ctx.createLinearGradient(0, 0, canvas.width, 0);
+                topBar.addColorStop(0, "#85CED1");
+                topBar.addColorStop(0.52, "#72C69B");
+                topBar.addColorStop(1, "#EE6F57");
+                ctx.fillStyle = topBar;
+                ctx.fillRect(0, 0, canvas.width, 18);
+
+                // Outer Border Frame
+                ctx.strokeStyle = "rgba(133, 206, 209, 0.45)";
+                ctx.lineWidth = 4;
+                ctx.strokeRect(32, 44, canvas.width - 64, canvas.height - 76);
+
+                // Badge & Brand Title
+                ctx.textAlign = "center";
+                ctx.fillStyle = "#85CED1";
+                ctx.font = "bold 24px 'Chakra Petch', 'Prompt', sans-serif";
+                ctx.fillText("BOARD GAME", canvas.width / 2, 118);
+
+                ctx.fillStyle = "#FFFFFF";
+                ctx.font = "bold 76px 'Chakra Petch', 'Prompt', sans-serif";
+                ctx.fillText("PLAYLIST", canvas.width / 2, 202);
+
+                ctx.fillStyle = "#BCE7E9";
+                ctx.font = "500 26px 'Prompt', sans-serif";
+                ctx.fillText("สแกนเพื่อเลือกบอร์ดเกม ดูคู่มือกติกา & คลิปสอนเล่น", canvas.width / 2, 255);
+
+                // White QR Box
+                const boxSize = 500;
+                const boxX = (canvas.width - boxSize) / 2;
+                const boxY = 305;
+                ctx.fillStyle = "#FFFFFF";
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxSize, boxSize, 36);
+                ctx.fill();
+
+                ctx.drawImage(qrImg, boxX + 28, boxY + 28, boxSize - 56, boxSize - 56);
+
+                // Footer Highlights
+                ctx.fillStyle = "#72C69B";
+                ctx.font = "bold 28px 'Prompt', sans-serif";
+                ctx.fillText("คู่มือกติกา Infographic   •   คลิปสอนการเล่น", canvas.width / 2, 878);
+
+                ctx.fillStyle = "rgba(188, 231, 233, 0.75)";
+                ctx.font = "400 20px 'Prompt', sans-serif";
+                const shortUrl = targetUrl.length > 58 ? targetUrl.slice(0, 55) + "..." : targetUrl;
+                ctx.fillText(shortUrl, canvas.width / 2, 930);
+
+                try {
+                    const link = document.createElement("a");
+                    link.download = "PLAYLIST_BoardGame_Hub_QR.png";
+                    link.href = canvas.toDataURL("image/png");
+                    link.click();
+                    showToast("ดาวน์โหลดป้าย QR Code (.PNG) เรียบร้อย");
+                } catch (err) {
+                    window.open(qrSrc, "_blank", "noopener,noreferrer");
+                }
+            };
+            qrImg.onerror = function() {
+                window.open(qrSrc, "_blank", "noopener,noreferrer");
+            };
+            qrImg.src = qrSrc;
+        };
+
+        window.handleCsvImport = function() {
+            const fileInput = document.getElementById("csvFileInput");
+            if (!fileInput.files || !fileInput.files[0]) {
+                showToast("กรุณาเลือกไฟล์ .csv ก่อน");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const rows = parseCSV(ev.target.result);
+                if (rows.length < 2) {
+                    showToast("ไม่พบข้อมูลในไฟล์ CSV");
+                    return;
+                }
+                const headerRow = rows[0] || [];
+                const count = mergeRowsFromSheet(rows.slice(1), headerRow, false);
+                window.closeImportModal();
+                if (count === 0) showToast("ไม่พบแถวข้อมูลเกมที่ถูกต้อง");
+            };
+            reader.readAsText(fileInput.files[0], "UTF-8");
+        };
+
+        function parseCSV(str) {
+            const arr = [];
+            let quote = false, row = 0, col = 0;
+            for (let c = 0; c < str.length; c++) {
+                let cc = str[c], nc = str[c + 1];
+                arr[row] = arr[row] || [];
+                arr[row][col] = arr[row][col] || "";
+                if (cc === '"' && quote && nc === '"') { arr[row][col] += cc; ++c; continue; }
+                if (cc === '"') { quote = !quote; continue; }
+                if (cc === ',' && !quote) { ++col; continue; }
+                if (cc === '\r' && nc === '\n' && !quote) { ++row; col = 0; ++c; continue; }
+                if ((cc === '\n' || cc === '\r') && !quote) { ++row; col = 0; continue; }
+                arr[row][col] += cc;
+            }
+            return arr;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById("toastBox");
+            const text = document.getElementById("toastMessage");
+            text.textContent = msg;
+            box.classList.remove("hidden");
+            box.classList.add("flex");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add("hidden");
+                box.classList.remove("flex");
+            }, 2600);
+        }
+
+        window.addEventListener("click", (e) => {
+            if (e.target.id === "detailModal") window.closeDetailModal();
+            if (e.target.id === "statsModal") window.closeStatsModal();
+            if (e.target.id === "manageModal") window.closeManageModal();
+            if (e.target.id === "importModal") window.closeImportModal();
+            if (e.target.id === "hubQrModal") window.closeHubQrModal();
+            if (e.target.id === "pinModal") window.closePinModal();
+        });
+
+        window.addEventListener("keydown", (e) => {
+            const pinModal = document.getElementById("pinModal");
+            if (!pinModal || pinModal.classList.contains("hidden")) return;
+            const keypadSection = document.getElementById("pinKeypadSection");
+            if (!keypadSection || keypadSection.classList.contains("hidden")) return;
+            if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+
+            if (e.key >= "0" && e.key <= "9") {
+                e.preventDefault();
+                window.pressPinDigit(e.key);
+            } else if (e.key === "Backspace") {
+                e.preventDefault();
+                window.backspacePinDigit();
+            } else if (e.key === "Escape") {
+                e.preventDefault();
+                window.closePinModal();
+            }
+        });
+
+        async function initApp() {
+            renderGames();
+            window.syncGoogleSheetLive();
+            await initFirebase();
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
